@@ -1,6 +1,7 @@
 @model VeterinerKlinigi.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Giriþ Yap";
+    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
 <div class="row justify-content-center align-items-center my-4">
@@ -11,16 +12,17 @@
                 <p class="text-muted small mb-0">Minik dostlarýmýzýn saðlýðý için giriþ yapýn</p>
                 <div class="paw-divider">
                     <svg width="20" height="20" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <ellipse cx="15" cy="25" rx="5.5" ry="7.5" transform="rotate(-20 15 25)" fill="#7EC4CF" />
-                        <ellipse cx="26" cy="16" rx="6" ry="8" transform="rotate(-7 26 16)" fill="#7EC4CF" />
-                        <ellipse cx="38" cy="16" rx="6" ry="8" transform="rotate(7 38 16)" fill="#7EC4CF" />
-                        <ellipse cx="49" cy="25" rx="5.5" ry="7.5" transform="rotate(20 49 25)" fill="#7EC4CF" />
-                        <path d="M32 28C22 28 15 35 15 44C15 50 19.5 53.5 25 53.5C28 53.5 30 52 32 52C34 52 36 53.5 39 53.5C44.5 53.5 49 50 49 44C49 35 42 28 32 28Z" fill="#7EC4CF" />
+                        <ellipse cx="15" cy="25" rx="5.5" ry="7.5" transform="rotate(-20 15 25)" fill="#7B61FF" />
+                        <ellipse cx="26" cy="16" rx="6" ry="8" transform="rotate(-7 26 16)" fill="#7B61FF" />
+                        <ellipse cx="38" cy="16" rx="6" ry="8" transform="rotate(7 38 16)" fill="#7B61FF" />
+                        <ellipse cx="49" cy="25" rx="5.5" ry="7.5" transform="rotate(20 49 25)" fill="#7B61FF" />
+                        <path d="M32 28C22 28 15 35 15 44C15 50 19.5 53.5 25 53.5C28 53.5 30 52 32 52C34 52 36 53.5 39 53.5C44.5 53.5 49 50 49 44C49 35 42 28 32 28Z" fill="#7B61FF" />
                     </svg>
                 </div>
             </div>
 
             <form asp-action="Login" method="post">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4 py-2 small" role="alert"></div>
 
                 <div class="mb-3">
@@ -45,7 +47,7 @@
 
             <div class="text-center mt-4 small">
                 <span class="text-muted">Henüz hesabýnýz yok mu?</span>
-                <a asp-action="Register" class="fw-bold text-decoration-none ms-1" style="color: #4A9BA8;">Hemen Kayýt Olun</a>
+                <a asp-action="Register" class="auth-switch-link ms-1">Hemen Kayýt Olun &rarr;</a>
             </div>
         </div>
     </div>

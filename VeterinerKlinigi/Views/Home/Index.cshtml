@@ -1,8 +1,253 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    ViewData["FullWidthHero"] = true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- 1. HERO BÖLÜMÜ -->
+<section class="vetoryx-hero">
+    <!-- Sağ Üst Silik Turuncu Pati İzi -->
+    <svg class="position-absolute d-none d-lg-block" style="top: 8px; right: -20px; opacity: 0.22; pointer-events: none;" width="220" height="220" viewBox="0 0 64 64" fill="#F5A352">
+        <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" />
+        <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" />
+        <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" />
+        <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" />
+        <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" />
+    </svg>
+
+    <!-- Sol Alt Silik Turuncu Pati İzi -->
+    <svg class="position-absolute d-none d-lg-block" style="bottom: 18px; left: 4%; opacity: 0.16; pointer-events: none;" width="165" height="165" viewBox="0 0 64 64" fill="#F5A352">
+        <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" />
+        <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" />
+        <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" />
+        <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" />
+        <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" />
+    </svg>
+
+    <div class="container">
+        <div class="row align-items-end">
+            <!-- Sol İçerik Kolonu -->
+            <div class="col-lg-5 py-5 mb-lg-5 position-relative" style="z-index: 2;">
+                <h1 class="vetoryx-title mb-3">
+                    Onların sağlığı —
+                    <span>bizim tutkumuz</span>
+                </h1>
+
+                <p class="vetoryx-subtitle mb-4">
+                    Modern veteriner kliniğimizde minik dostlarınızın sağlığını sevgi, özen ve uzmanlıkla koruyoruz.
+                </p>
+
+                <div>
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a href="#hizmetler" class="btn btn-vet-primary text-uppercase">RANDEVU OLUŞTUR</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/#hizmetler" class="btn btn-vet-primary text-uppercase">RANDEVU AL</a>
+                    }
+                </div>
+            </div>
+
+            <!-- Sağ Gerçek Fotoğraf Kolonu (En altta ve patileri çizgiden sarkacak şekilde) -->
+            <div class="col-lg-7 pb-0">
+                <div class="vetoryx-photo-stage">
+                    <img src="~/images/hero-pets.png"
+                         alt="PatiVet Evcil Dostlarımız"
+                         class="vetoryx-hero-img"
+                         onerror="this.style.display='none'; document.getElementById('heroPhotoFallback').style.display='flex';" />
+
+                    <div id="heroPhotoFallback" class="vetoryx-photo-placeholder" style="display: none;">
+                        <i class="bi bi-camera fs-2 mb-2" style="color: var(--vet-purple);"></i>
+                        <div class="fw-semibold text-dark mb-1">Gerçek Evcil Hayvan Fotoğrafı Alanı</div>
+                        <small>
+                            Seçtiğiniz beyaz arka planlı veya PNG kedi-köpek fotoğrafını<br />
+                            <code>wwwroot/images/hero-pets.png</code> olarak kaydettiğinizde burada görünecektir.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ALT BÖLÜMLER -->
+<div class="container mt-5 pt-4 mb-5">
+
+    <!-- 2. MOR KAPSAYICI BELİRTİ REHBERİ -->
+    <section id="belirtiler" class="vetoryx-purple-section mb-5">
+        <div class="row mb-4">
+            <div class="col-lg-7">
+                <h2 class="fw-bold text-white mb-0" style="font-size: 1.85rem;">
+                    Dostunuzun veterinere ihtiyacı olduğunu gösteren ilk işaretler
+                </h2>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <div class="vetoryx-white-tile">
+                    <div class="fw-bold mb-1">İştahsızlık</div>
+                    <p class="small text-muted mb-0">Mama kabına ilgisizlik ve öğün atlama durumu</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="vetoryx-white-tile">
+                    <div class="fw-bold mb-1">Aşırı Susama</div>
+                    <p class="small text-muted mb-0">Günlük su tüketiminde ani ve belirgin artış</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="vetoryx-white-tile">
+                    <div class="fw-bold mb-1">Halsizlik</div>
+                    <p class="small text-muted mb-0">Oyun isteğinde azalma ve normalden fazla uyuma</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="vetoryx-white-tile">
+                    <div class="fw-bold mb-1">Kaşıntı &amp; Kızarıklık</div>
+                    <p class="small text-muted mb-0">Cilt hassasiyeti veya bölgesel tüy dökülmesi</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <div class="vetoryx-white-tile">
+                    <div class="fw-bold mb-1">Sindirim Sorunları</div>
+                    <p class="small text-muted mb-0">Kusma veya dışkı düzeninde ani değişiklikler</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-4">
+                <div class="vetoryx-white-tile">
+                    <div class="fw-bold mb-1">Solunum Değişimi</div>
+                    <p class="small text-muted mb-0">Hızlı nefes alma, öksürük veya sık hapşırma</p>
+                </div>
+            </div>
+
+            <!-- Sağ Alt Beyaz CTA Kartı -->
+            <div class="col-12 col-md-4">
+                <div class="vetoryx-white-tile d-flex flex-column justify-content-between">
+                    <div class="mb-3">
+                        <div class="fw-bold mb-1">Bu belirtileri fark ettiniz mi?</div>
+                        <p class="small text-muted mb-0">
+                            Ziyareti ertelemeyin — erken teşhis evcil dostunuzun sağlığını korur.
+                        </p>
+                    </div>
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <a href="#hizmetler" class="btn btn-vet-primary w-100 text-center">
+                            RANDEVU AL
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/#hizmetler" class="btn btn-vet-primary w-100 text-center">
+                            RANDEVU AL
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. HİZMETLERİMİZ -->
+    <section id="hizmetler" class="mb-5 pt-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <h2 class="fw-bold mb-0">Hizmetlerimiz</h2>
+            <p class="text-muted mb-0">Planlı aşılama ve rutin kontrollerden cerrahi operasyonlara kadar eksiksiz bakım</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Genel Muayene ve Teşhis</h5>
+                    <p class="text-muted small mb-0">
+                        Fiziksel muayene, kilo takibi ve dijital hasta geçmişi üzerinden kapsamlı sağlık kontrolü.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Aşı Takvimi ve Koruma</h5>
+                    <p class="text-muted small mb-0">
+                        Yapılan ve yaklaşan tüm aşı dozlarının tarih takibi ve hatırlatma sistemi.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Cerrahi ve Kısırlaştırma</h5>
+                    <p class="text-muted small mb-0">
+                        Steril ameliyathane koşullarında güvenli operasyonlar ve operasyon sonrası bakım.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Ağız ve Diş Sağlığı</h5>
+                    <p class="text-muted small mb-0">
+                        Diş taşı temizliği, diş eti bakımı ve periyodik ağız sağlığı kontrolleri.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Tıraş ve Hijyen Bakımı</h5>
+                    <p class="text-muted small mb-0">
+                        Tüy kesimi, tırnak bakımı ve dermatolojik hassasiyetlere uygun temizlik uygulamaları.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card p-4 h-100">
+                    <h5 class="fw-bold mb-2">Yapay Zekâ (MCP) Randevu Desteği</h5>
+                    <p class="text-muted small mb-0">
+                        Yapay zekâ asistanınız aracılığıyla boş randevu saatlerini ve aşı tarihlerini anında sorgulama.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. HEKİMLERİMİZ -->
+    <section id="hekimler" class="pt-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <h2 class="fw-bold mb-0">Uzman Kadromuz</h2>
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a href="#hekimler" class="text-decoration-none fw-semibold" style="color: var(--vet-purple);">
+                    Tüm müsait saatleri görüntüle →
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/#hekimler" class="text-decoration-none fw-semibold" style="color: var(--vet-purple);">
+                    Tüm müsait saatleri görüntüle →
+                </a>
+            }
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="vet-card p-4 h-100">
+                    <div class="small fw-semibold mb-1" style="color: var(--vet-orange);">Küçük Hayvan &amp; Dahiliye</div>
+                    <h5 class="fw-bold mb-2">Dr. Selin Yılmaz</h5>
+                    <p class="text-muted small mb-0">Kedi ve köpek iç hastalıkları, koruyucu hekimlik ve beslenme danışmanlığı.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="vet-card p-4 h-100">
+                    <div class="small fw-semibold mb-1" style="color: var(--vet-purple);">Cerrahi &amp; Ortopedi</div>
+                    <h5 class="fw-bold mb-2">Dr. Kerem Demir</h5>
+                    <p class="text-muted small mb-0">Yumuşak doku cerrahisi, kısırlaştırma operasyonları ve travma tedavisi.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="vet-card p-4 h-100">
+                    <div class="small fw-semibold mb-1" style="color: var(--vet-orange);">Dermatoloji &amp; Egzotik</div>
+                    <h5 class="fw-bold mb-2">Dr. Zeynep Kaya</h5>
+                    <p class="text-muted small mb-0">Deri ve tüy hastalıkları, alerji yönetimi ve kuş/egzotik tür bakımı.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
 </div>

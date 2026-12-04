@@ -5,14 +5,13 @@ using VeterinerKlinigi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// User-Secrets içindeki SQL Server baðlantý dizesini okur
+// User-Secrets iï¿½indeki SQL Server baï¿½lantï¿½ dizesini okur
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("DefaultConnection bulunamadý.");
+    ?? throw new InvalidOperationException("DefaultConnection bulunamadï¿½.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(connectionString));
-
-// Identity ve Rol yönetimi (Admin þifresi 'sau' olabilmesi için þifre kuralý esnetildi)
+// Identity ve Rol yï¿½netimi (Admin ï¿½ifresi 'sau' olabilmesi iï¿½in ï¿½ifre kuralï¿½ esnetildi)
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = false;
@@ -24,7 +23,15 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<VeterinerKlinigi.Services.IKlinikServisi, VeterinerKlinigi.Services.KlinikServisi>();
 
 var app = builder.Build();
 
@@ -37,7 +44,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthentication(); // Kimlik doðrulama (Önce kim olduðunu doðrular)
+app.UseAuthentication(); // Kimlik doï¿½rulama (ï¿½nce kim olduï¿½unu doï¿½rular)
 app.UseAuthorization();  // Yetkilendirme (Sonra yetkisine bakar)
 
 app.MapStaticAssets();
@@ -46,7 +53,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-// Uygulama baþlarken roller, Admin hesabý ve klinik bilgisi yoksa otomatik oluþturur
+// Uygulama baï¿½larken roller, Admin hesabï¿½ ve klinik bilgisi yoksa otomatik oluï¿½turur
 await DbSeeder.SeedAsync(app.Services);
 
 app.Run();
