@@ -1,0 +1,101 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = $"{Model.Ad} - Bilgileri Güncelle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="vet-card p-4 p-md-5">
+            <h3 class="fw-bold mb-1">@Model.Ad Bilgilerini Güncelle</h3>
+            <p class="text-muted mb-4">Kilo, kimlik bilgileri veya profil fotoğrafını güncelleyebilirsiniz.</p>
+
+            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Ad" class="form-label fw-semibold"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Tur" class="form-label fw-semibold"></label>
+                        <select asp-for="Tur" class="form-select">
+                            <option value="Kedi">Kedi</option>
+                            <option value="Köpek">Köpek</option>
+                            <option value="Kuş">Kuş</option>
+                            <option value="Tavşan">Tavşan</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                        <span asp-validation-for="Tur" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Irk" class="form-label fw-semibold"></label>
+                        <input asp-for="Irk" class="form-control" />
+                        <span asp-validation-for="Irk" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Kilo" class="form-label fw-semibold"></label>
+                        <input asp-for="Kilo" type="number" step="0.1" class="form-control" />
+                        <span asp-validation-for="Kilo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DogumTarihi" class="form-label fw-semibold"></label>
+                        <input asp-for="DogumTarihi" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FotografDosyasi" class="form-label fw-semibold"></label>
+                        <input asp-for="FotografDosyasi" id="petPhotoEditInput" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <span asp-validation-for="FotografDosyasi" class="text-danger small"></span>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.MevcutFotografYolu))
+                    {
+                        <div class="col-12">
+                            <div class="p-3 rounded-4 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3"
+                                 style="background-color: var(--surface);">
+                                <div class="d-flex align-items-center gap-3">
+                                    <img id="currentPetPhoto" src="@Model.MevcutFotografYolu" alt="@Model.Ad"
+                                         class="rounded-4 border" style="width: 96px; height: 96px; object-fit: cover;" />
+                                    <div class="small">
+                                        <div class="fw-semibold" style="color: var(--foreground);">Mevcut Profil Fotoğrafı</div>
+                                        <div class="text-muted">Yeni fotoğraf yüklerseniz eskisi otomatik silinir.</div>
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    <input asp-for="FotografiKaldir" class="form-check-input" />
+                                    <label asp-for="FotografiKaldir" class="form-check-label small text-danger fw-semibold"></label>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-vet-primary px-4">Değişiklikleri Kaydet</button>
+                    <a asp-action="Index" class="btn btn-vet-outline">Geri Dön</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('petPhotoEditInput')?.addEventListener('change', function (e) {
+            const file = e.target.files?.[0];
+            const img = document.getElementById('currentPetPhoto');
+            if (file && img) {
+                img.src = URL.createObjectURL(file);
+            }
+        });
+    </script>
+}

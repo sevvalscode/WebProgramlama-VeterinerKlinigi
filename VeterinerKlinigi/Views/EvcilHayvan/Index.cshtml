@@ -1,0 +1,169 @@
+@model IEnumerable<VeterinerKlinigi.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    string seciliTur = ViewBag.SeciliTur as string ?? "";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+        <span class="vet-pill-badge mb-2">Hasta &amp; Dost Kayıtları</span>
+        <h2 class="fw-bold mb-0">@(isStaff ? "Kayıtlı Tüm Evcil Hayvanlar" : "Evcil Hayvanlarım")</h2>
+    </div>
+    @if (!User.IsInRole("Veteriner"))
+    {
+        <a asp-action="Create" class="btn btn-vet-primary">
+            <i class="bi bi-plus-circle me-2"></i>Yeni Dost Ekle
+        </a>
+    }
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success rounded-4 border-0 shadow-sm">@TempData["Basari"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger rounded-4 border-0 shadow-sm">@TempData["Hata"]</div>
+}
+
+<!-- Arama ve Tür Filtresi -->
+<div class="vet-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 rounded-start-4"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control border-start-0 rounded-end-4"
+                       placeholder="@(isStaff ? "Dost adı, ırk veya sahip adı ara..." : "Dostunuzun adı veya ırkına göre ara...")" />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="tur" class="form-select">
+                <option value="">Tüm Türler</option>
+                @foreach (var t in new[] { "Kedi", "Köpek", "Kuş", "Tavşan", "Diğer" })
+                {
+                    if (seciliTur == t)
+                    {
+                        <option value="@t" selected>@t</option>
+                    }
+                    else
+                    {
+                        <option value="@t">@t</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-vet-primary w-100 py-2">Filtrele</button>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Arama as string) || !string.IsNullOrWhiteSpace(seciliTur))
+            {
+                <a asp-action="Index" class="btn btn-vet-outline py-2 px-3" title="Temizle"><i class="bi bi-x-lg"></i></a>
+            }
+        </div>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="vet-card p-5 text-center">
+        <div class="vet-icon-circle bg-soft-purple mx-auto mb-3">
+            <i class="bi bi-heart-pulse"></i>
+        </div>
+        <h5 class="fw-bold">Kayıtlı evcil hayvan bulunamadı</h5>
+        <p class="text-muted mb-3">Randevu oluşturmak ve aşı takvimini takip etmek için evcil hayvanınızı ekleyin.</p>
+        @if (!User.IsInRole("Veteriner"))
+        {
+            <a asp-action="Create" class="btn btn-vet-primary">İlk Dostumu Ekle</a>
+        }
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var h in Model)
+        {
+            var toplamGun = Math.Max(0, (DateTime.Today - h.DogumTarihi.Date).Days);
+            var yasYil = (int)(toplamGun / 365.25);
+            var yasAy = (int)((toplamGun % 365.25) / 30.4375);
+            var yasMetni = yasYil > 0
+                ? (yasAy > 0 ? $"{yasYil} yaş {yasAy} ay" : $"{yasYil} yaş")
+                : $"{Math.Max(1, yasAy)} aylık";
+
+            var yaklasanAsi = h.AsiKayitlari
+                .Where(a => a.SonrakiDozTarihi.HasValue)
+                .OrderBy(a => a.SonrakiDozTarihi)
+                .FirstOrDefault();
+
+            <div class="col-md-6 col-lg-4">
+                <div class="vet-card overflow-hidden h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        @if (!string.IsNullOrEmpty(h.FotografYolu))
+                        {
+                            <img src="@h.FotografYolu" alt="@h.Ad" class="w-100" style="height: 215px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-column align-items-center justify-content-center"
+                                 style="height: 175px; background: linear-gradient(135deg, var(--surface) 0%, rgba(102,103,171,0.12) 100%);">
+                                <i class="bi bi-heart-fill fs-1 mb-1" style="color: var(--primary); opacity: 0.4;"></i>
+                                <span class="small text-muted">Fotoğraf eklenmedi</span>
+                            </div>
+                        }
+
+                        <div class="p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold mb-0">@h.Ad</h5>
+                                <span class="badge rounded-pill" style="background-color: var(--apricot-soft); color: #C96A16;">
+                                    @h.Tur
+                                </span>
+                            </div>
+
+                            <p class="small text-muted mb-2">@h.Irk &bull; @h.Kilo kg &bull; @yasMetni</p>
+
+                            @if (isStaff)
+                            {
+                                <p class="small mb-2" style="color: var(--primary);">
+                                    <i class="bi bi-person-badge me-1"></i> Sahip: <strong>@h.Sahip?.AdSoyad</strong>
+                                </p>
+                            }
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <span class="small px-2.5 py-1 rounded-pill" style="background-color: var(--surface); color: var(--foreground);">
+                                    <i class="bi bi-shield-check me-1" style="color: var(--primary);"></i>
+                                    <strong>@h.AsiKayitlari.Count</strong> aşı kaydı
+                                </span>
+                                @if (yaklasanAsi?.SonrakiDozTarihi != null)
+                                {
+                                    <span class="small px-2.5 py-1 rounded-pill" style="background-color: var(--sage-soft); color: var(--sage);">
+                                        Sonraki doz: @yaklasanAsi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-2 d-flex flex-wrap gap-2">
+                        <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-vet-primary btn-sm flex-grow-1">
+                            Sağlık Karnesi
+                        </a>
+                        <a asp-controller="AsiKaydi" asp-action="Index" asp-route-evcilHayvanId="@h.Id" class="btn btn-vet-outline btn-sm">
+                            Aşılar
+                        </a>
+                        @if (!User.IsInRole("Veteriner"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-vet-outline btn-sm" title="Düzenle">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@h.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('@h.Ad kaydını ve fotoğrafını kalıcı olarak silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-2" title="Sil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

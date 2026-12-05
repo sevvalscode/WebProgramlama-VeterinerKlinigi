@@ -1,0 +1,113 @@
+@model VeterinerKlinigi.ViewModels.EvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="vet-card p-4 p-md-5">
+            <span class="vet-pill-badge mb-2">Yeni Hasta Profili</span>
+            <h3 class="fw-bold mb-1">Evcil Hayvan Kaydı Oluştur</h3>
+            <p class="text-muted mb-4">Minik dostunuzun kimlik, kilo ve isteğe bağlı profil fotoğrafını ekleyin.</p>
+
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Ad" class="form-label fw-semibold"></label>
+                        <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Tur" class="form-label fw-semibold"></label>
+                        <select asp-for="Tur" class="form-select">
+                            <option value="">Tür seçiniz...</option>
+                            <option value="Kedi">Kedi</option>
+                            <option value="Köpek">Köpek</option>
+                            <option value="Kuş">Kuş</option>
+                            <option value="Tavşan">Tavşan</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                        <span asp-validation-for="Tur" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Irk" class="form-label fw-semibold"></label>
+                        <input asp-for="Irk" class="form-control" placeholder="Örn: British Shorthair / Golden" />
+                        <span asp-validation-for="Irk" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Kilo" class="form-label fw-semibold"></label>
+                        <input asp-for="Kilo" type="number" step="0.1" class="form-control" placeholder="Örn: 4.5" />
+                        <span asp-validation-for="Kilo" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DogumTarihi" class="form-label fw-semibold"></label>
+                        <input asp-for="DogumTarihi" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="FotografDosyasi" class="form-label fw-semibold"></label>
+                        <input asp-for="FotografDosyasi" id="petPhotoInput" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                        <span asp-validation-for="FotografDosyasi" class="text-danger small"></span>
+                        <div id="photoClientError" class="text-danger small mt-1" style="display:none;"></div>
+                    </div>
+
+                    <!-- Canlı Fotoğraf Ön İzleme -->
+                    <div class="col-12" id="photoPreviewWrap" style="display:none;">
+                        <div class="p-3 rounded-4 border d-flex align-items-center gap-3" style="background-color: var(--surface);">
+                            <img id="photoPreviewImg" src="#" alt="Ön izleme" class="rounded-4 border" style="width: 96px; height: 96px; object-fit: cover;" />
+                            <div>
+                                <div class="fw-semibold small" style="color: var(--foreground);">Seçilen Fotoğraf Ön İzlemesi</div>
+                                <div id="photoMetaText" class="small text-muted"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-vet-primary px-4">Kaydı Tamamla</button>
+                    <a asp-action="Index" class="btn btn-vet-outline">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('petPhotoInput')?.addEventListener('change', function (e) {
+            const file = e.target.files?.[0];
+            const wrap = document.getElementById('photoPreviewWrap');
+            const err = document.getElementById('photoClientError');
+            err.style.display = 'none';
+            wrap.style.display = 'none';
+
+            if (!file) return;
+
+            const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowed.includes(file.type)) {
+                err.textContent = 'Yalnızca JPG, PNG veya WEBP görseller seçilebilir.';
+                err.style.display = 'block';
+                e.target.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                err.textContent = 'Dosya boyutu 5 MB sınırını aşıyor.';
+                err.style.display = 'block';
+                e.target.value = '';
+                return;
+            }
+
+            document.getElementById('photoPreviewImg').src = URL.createObjectURL(file);
+            document.getElementById('photoMetaText').textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+            wrap.style.display = 'block';
+        });
+    </script>
+}
