@@ -1,3 +1,6 @@
+@{
+    var klinik = ViewBag.Klinik as VeterinerKlinigi.Models.Klinik;
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -12,78 +15,83 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="sticky-top">
-        <nav class="navbar navbar-expand-lg vet-navbar py-3">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index">
-                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
-                          style="width: 40px; height: 40px; background-color: #F5A352;">
-                        <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" fill="#FFFFFF" />
-                            <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" fill="#FFFFFF" />
-                            <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" fill="#FFFFFF" />
-                            <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" fill="#FFFFFF" />
-                            <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" fill="#FFFFFF" />
-                        </svg>
+    <header class="pv-header">
+        <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+            <!-- Marka Logosu -->
+            <a asp-controller="Home" asp-action="Index" class="d-flex align-items-center gap-3 text-decoration-none">
+                <span class="pv-brand-badge">
+                    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" fill="#F28D52" />
+                        <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" fill="#F28D52" />
+                        <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" fill="#F28D52" />
+                        <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" fill="#F28D52" />
+                        <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" fill="#6667AB" />
+                    </svg>
+                </span>
+                <span class="lh-sm">
+                    <span class="d-block fw-bold" style="font-size: 1.12rem; color: var(--foreground);">PatiVet</span>
+                    <span class="d-block small" style="color: var(--muted-foreground);">Serdivan / Sakarya</span>
+                </span>
+            </a>
+
+            <!-- Masaüstü Menü -->
+            <nav aria-label="Ana menü" class="d-none d-md-flex align-items-center gap-4">
+                <a class="nav-link pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="klinik">Klinik</a>
+                <a class="nav-link pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="belirti-rehberi">Belirti Rehberi</a>
+                <a class="nav-link pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a>
+                <a class="nav-link pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="ai-asistan">AI Asistan</a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="dropdown">
+                        <a class="nav-link pv-nav-link dropdown-toggle fw-semibold" style="color: var(--primary) !important;" href="#" role="button" data-bs-toggle="dropdown">
+                            Yönetim
+                        </a>
+                        <ul class="dropdown-menu rounded-4 border shadow-sm">
+                            <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index">Klinik Bilgileri</a></li>
+                            <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmet Yönetimi</a></li>
+                            <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Hekim Yönetimi</a></li>
+                        </ul>
+                    </div>
+                }
+            </nav>
+
+            <!-- Sağ Auth Butonları -->
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <span class="small fw-semibold px-3 py-2 rounded-pill d-none d-sm-inline-block"
+                          style="background-color: var(--primary-soft); color: var(--primary);">
+                        @User.Identity.Name
                     </span>
-                    <div class="lh-sm">
-                        <span class="fw-bold d-block" style="font-size: 1.05rem; color: #18181B;">PatiVet</span>
-                        <small class="d-block fw-normal" style="font-size: 0.72rem; color: #71717A;">Serdivan / Sakarya</small>
-                    </div>
-                </a>
-
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#vetNavbar"
-                        aria-controls="vetNavbar" aria-expanded="false" aria-label="Menüyü Aç">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="vetNavbar">
-                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Hakkımızda</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="belirtiler">Belirtiler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hekimler">Hekimlerimiz</a>
-                        </li>
-
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link fw-semibold" style="color: var(--vet-purple);" asp-controller="Klinik" asp-action="Index">Klinik</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link fw-semibold" style="color: var(--vet-purple);" asp-controller="Hizmet" asp-action="Index">Hizmet Yönetimi</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link fw-semibold" style="color: var(--vet-purple);" asp-controller="Veteriner" asp-action="Index">Hekim Yönetimi</a>
-                            </li>
-                        }
-                    </ul>
-
-                    <div class="d-flex align-items-center gap-2">
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
-                            <span class="small fw-semibold px-3 py-2 rounded-pill" style="background-color: #F4F4F6; color: #27272A;">
-                                @User.Identity.Name
-                            </span>
-                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-vet-outline btn-sm py-2 px-3">Çıkış</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a class="btn btn-vet-outline" asp-controller="Account" asp-action="Login">Giriş Yap</a>
-                            <a class="btn btn-vet-primary" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
-                        }
-                    </div>
-                </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-vet-outline btn-sm py-2 px-3">Çıkış</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="text-decoration-none fw-semibold small" style="color: var(--foreground);" asp-controller="Account" asp-action="Login">
+                        Giriş Yap
+                    </a>
+                    <a class="btn btn-vet-primary py-2 px-4" asp-controller="Account" asp-action="Register">
+                        Kayıt Ol
+                    </a>
+                }
             </div>
+        </div>
+
+        <!-- Mobil Yatay Alt Menü -->
+        <nav aria-label="Bölümler" class="pv-mobile-subnav d-md-none">
+            <a class="text-decoration-none pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="klinik">Klinik</a>
+            <a class="text-decoration-none pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="belirti-rehberi">Belirti Rehberi</a>
+            <a class="text-decoration-none pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a>
+            <a class="text-decoration-none pv-nav-link" asp-controller="Home" asp-action="Index" asp-fragment="ai-asistan">AI Asistan</a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="Klinik" asp-action="Index">Klinik Yönetimi</a>
+                <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="Hizmet" asp-action="Index">Hizmetler</a>
+                <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="Veteriner" asp-action="Index">Hekimler</a>
+            }
         </nav>
     </header>
 
@@ -102,12 +110,59 @@
         </div>
     }
 
-    <footer class="py-4 mt-auto" style="background-color: #FAFAFC; border-top: 1px solid #ECECF2; color: #71717A; font-size: 0.88rem;">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-            <div>
-                <strong style="color: #18181B;">PatiVet Veteriner Kliniği</strong> &copy; 2026 — Tüm Hakları Saklıdır.
+    <!-- SiteFooter -->
+    <footer id="iletisim" class="mt-auto" style="border-top: 1px solid var(--border); background-color: var(--surface);">
+        <div class="container py-5">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="pv-brand-badge bg-white">
+                            <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+                                <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" fill="#F28D52" />
+                                <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" fill="#F28D52" />
+                                <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" fill="#F28D52" />
+                                <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" fill="#F28D52" />
+                                <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" fill="#6667AB" />
+                            </svg>
+                        </span>
+                        <span class="fw-bold fs-5" style="color: var(--foreground);">
+                            @(klinik?.Ad ?? "PatiVet Veteriner Kliniği")
+                        </span>
+                    </div>
+                    <p class="mt-3 small mb-0" style="max-width: 320px; line-height: 1.65;">
+                        Bilimsel yaklaşım, sevgi dolu dokunuş. Randevu için sistem üzerinden uygun saatinizi seçebilir ya da kliniğimizi ziyaret edebilirsiniz.
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <h6 class="fw-bold text-uppercase small mb-3" style="letter-spacing: 0.08em;">Adres &amp; İletişim</h6>
+                    <p class="d-flex gap-2 small mb-2">
+                        <i class="bi bi-geo-alt-fill" style="color: var(--primary);"></i>
+                        <span>@(string.IsNullOrWhiteSpace(klinik?.Adres) ? "Kemalpaşa Mah. Üniversite Cad. No: 24, Serdivan / Sakarya" : klinik.Adres)</span>
+                    </p>
+                    <p class="d-flex gap-2 small mb-0">
+                        <i class="bi bi-telephone-fill" style="color: var(--primary);"></i>
+                        <span>@(string.IsNullOrWhiteSpace(klinik?.Telefon) ? "0 (264) 555 01 34" : klinik.Telefon)</span>
+                    </p>
+                </div>
+
+                <div class="col-md-3">
+                    <h6 class="fw-bold text-uppercase small mb-3" style="letter-spacing: 0.08em;">Çalışma Saatleri</h6>
+                    <p class="d-flex gap-2 small mb-0">
+                        <i class="bi bi-clock-fill" style="color: var(--primary);"></i>
+                        <span>
+                            Hafta içi 09:00 – 18:00<br />
+                            Randevu ile hizmet verilmektedir
+                        </span>
+                    </p>
+                </div>
             </div>
-            <div>Serdivan / Sakarya &bull; Hafta İçi 09:00 – 18:00</div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border);">
+            <div class="container py-3">
+                <p class="small mb-0">© 2026 PatiVet Veteriner Kliniği. Tüm hakları saklıdır.</p>
+            </div>
         </div>
     </footer>
 
