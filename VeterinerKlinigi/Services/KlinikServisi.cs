@@ -28,7 +28,8 @@ namespace VeterinerKlinigi.Services
                 .Include(v => v.Randevular.Where(r =>
                     r.BaslangicZamani >= secilenGun &&
                     r.BaslangicZamani < ertesiGun &&
-                    r.Durum != RandevuDurumu.Reddedildi))
+                    r.Durum != RandevuDurumu.Reddedildi &&
+                    r.Durum != RandevuDurumu.IptalEdildi))
                 .Where(v => v.VeterinerHizmetler.Any(vh => vh.HizmetId == hizmetId))
                 .ToListAsync();
 
@@ -191,6 +192,7 @@ namespace VeterinerKlinigi.Services
                 .FirstOrDefaultAsync(r =>
                     r.VeterinerId == veterinerId &&
                     r.Durum != RandevuDurumu.Reddedildi &&
+                    r.Durum != RandevuDurumu.IptalEdildi &&
                     baslangicZamani < r.BitisZamani &&
                     bitisZamani > r.BaslangicZamani);
 

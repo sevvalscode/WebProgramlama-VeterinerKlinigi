@@ -45,12 +45,14 @@
                 {
                     <a class="nav-link pv-nav-link fw-semibold" style="color: var(--primary) !important;" asp-controller="EvcilHayvan" asp-action="Index">Dostlarım</a>
                     <a class="nav-link pv-nav-link fw-semibold" style="color: var(--primary) !important;" asp-controller="AsiKaydi" asp-action="Index">Aşı Takvimi</a>
+                    <a class="nav-link pv-nav-link fw-semibold" style="color: var(--primary) !important;" asp-controller="Randevu" asp-action="Index">Randevularım</a>
                 }
 
                 @if (User.Identity != null && User.Identity.IsAuthenticated)
             {
                 <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="EvcilHayvan" asp-action="Index">Dostlarım</a>
                 <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="AsiKaydi" asp-action="Index">Aşı Takvimi</a>
+                <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="Randevu" asp-action="Index">Randevularım</a>
             }
             @if (User.IsInRole("Admin"))
                 {
@@ -101,6 +103,7 @@
             {
                 <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="EvcilHayvan" asp-action="Index">Dostlarım</a>
                 <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="AsiKaydi" asp-action="Index">Aşı Takvimi</a>
+                <a class="text-decoration-none fw-semibold" style="color: var(--primary);" asp-controller="Randevu" asp-action="Index">Randevularım</a>
             }
             @if (User.IsInRole("Admin"))
             {

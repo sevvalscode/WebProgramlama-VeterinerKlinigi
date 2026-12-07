@@ -46,7 +46,7 @@
                 <div class="mt-4 pt-2 d-flex flex-wrap align-items-center gap-4">
                     @if (isAuth)
                     {
-                        <a href="#hizmetler" class="btn btn-vet-primary text-uppercase">RANDEVU AL</a>
+                        <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary text-uppercase">RANDEVU AL</a>
                     }
                     else
                     {
@@ -195,7 +195,7 @@
                     </p>
                     @if (isAuth)
                     {
-                        <a href="#hizmetler" class="btn btn-vet-primary text-uppercase flex-shrink-0">HEMEN RANDEVU AL</a>
+                        <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary text-uppercase flex-shrink-0">HEMEN RANDEVU AL</a>
                     }
                     else
                     {
