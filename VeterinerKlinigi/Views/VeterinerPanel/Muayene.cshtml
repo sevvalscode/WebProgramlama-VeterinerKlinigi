@@ -1,0 +1,102 @@
+@using VeterinerKlinigi.Models
+@model VeterinerKlinigi.ViewModels.MuayeneTamamlaViewModel
+@{
+    ViewData["Title"] = "Muayene ve Klinik Not";
+    var r = ViewBag.Randevu as Randevu;
+    var hayvan = r?.EvcilHayvan;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="vet-pill-badge mb-2">Klinik Muayene Kaydı</span>
+        <h2 class="fw-bold mb-0">@hayvan?.Ad — Muayene Formu</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-vet-outline">Hekim Paneline Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="vet-card overflow-hidden">
+            @if (!string.IsNullOrEmpty(hayvan?.FotografYolu))
+            {
+                <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="w-100" style="height: 210px; object-fit: cover;" />
+            }
+            <div class="p-4">
+                <h5 class="fw-bold mb-3">Hasta &amp; Randevu Bilgileri</h5>
+                <ul class="list-unstyled small mb-3 d-flex flex-column gap-2">
+                    <li class="d-flex justify-content-between"><span class="text-muted">Hasta:</span><strong>@hayvan?.Ad (@hayvan?.Tur)</strong></li>
+                    <li class="d-flex justify-content-between"><span class="text-muted">Irk / Kilo:</span><strong>@hayvan?.Irk • @hayvan?.Kilo kg</strong></li>
+                    <li class="d-flex justify-content-between"><span class="text-muted">Sahibi:</span><strong>@hayvan?.Sahip?.AdSoyad</strong></li>
+                    <li class="d-flex justify-content-between"><span class="text-muted">Hizmet:</span><strong>@r?.Hizmet?.Ad</strong></li>
+                    <li class="d-flex justify-content-between"><span class="text-muted">Tarih:</span><strong>@r?.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</strong></li>
+                </ul>
+
+                @if (hayvan?.AsiKayitlari != null && hayvan.AsiKayitlari.Any())
+                {
+                    <div class="border-top pt-3">
+                        <div class="fw-semibold small mb-2">Son Aşı Kayıtları</div>
+                        @foreach (var asi in hayvan.AsiKayitlari.Take(3))
+                        {
+                            <div class="small text-muted d-flex justify-content-between">
+                                <span>@asi.AsiAdi</span>
+                                <span>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="vet-card p-4 p-md-5">
+            <form asp-action="Muayene" asp-route-id="@Model.RandevuId" method="post">
+                <input type="hidden" asp-for="RandevuId" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4"></div>
+
+                <div class="mb-4">
+                    <label asp-for="MuayeneNotu" class="form-label fw-semibold"></label>
+                    <textarea asp-for="MuayeneNotu" rows="6" class="form-control"
+                              placeholder="Fiziksel muayene bulguları, konulan teşhis, reçete edilen ilaçlar ve kontrol önerilerini yazınız..."></textarea>
+                    <span asp-validation-for="MuayeneNotu" class="text-danger small"></span>
+                </div>
+
+                <div class="p-3 p-md-4 rounded-4 border mb-4" style="background-color: var(--surface);">
+                    <div class="form-check">
+                        <input asp-for="AsiEklendiMi" id="asiToggle" class="form-check-input" />
+                        <label asp-for="AsiEklendiMi" class="form-check-label fw-semibold" style="color: var(--foreground);"></label>
+                    </div>
+
+                    <div id="asiFields" class="row g-3 mt-2" style="@(Model.AsiEklendiMi ? "" : "display:none;")">
+                        <div class="col-md-7">
+                            <label asp-for="YeniAsiAdi" class="form-label small fw-semibold"></label>
+                            <input asp-for="YeniAsiAdi" class="form-control" placeholder="Örn: Karma Aşı, Kuduz Aşısı" />
+                            <span asp-validation-for="YeniAsiAdi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="SonrakiDozTarihi" class="form-label small fw-semibold"></label>
+                            <input asp-for="SonrakiDozTarihi" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                            <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-vet-primary px-4">
+                        <i class="bi bi-check2-circle me-2"></i>Muayeneyi Tamamla ve Kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-vet-outline">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('asiToggle')?.addEventListener('change', function (e) {
+            document.getElementById('asiFields').style.display = e.target.checked ? 'flex' : 'none';
+        });
+    </script>
+}

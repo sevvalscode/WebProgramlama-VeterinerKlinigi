@@ -1,0 +1,122 @@
+@model VeterinerKlinigi.ViewModels.ProfilViewModel
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="vet-pill-badge mb-2">@Model.RolAdi</span>
+                <h2 class="fw-bold mb-0">Hesap ve Profil Bilgilerim</h2>
+            </div>
+        </div>
+
+        @if (TempData["Basari"] != null)
+        {
+            <div class="alert alert-success rounded-4 border-0 shadow-sm">@TempData["Basari"]</div>
+        }
+
+        <div class="vet-card p-4 p-md-5">
+            <form asp-action="Index" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4"></div>
+
+                <h5 class="fw-bold mb-3">Kişisel Bilgiler</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="AdSoyad" class="form-label fw-semibold"></label>
+                        <input asp-for="AdSoyad" class="form-control" />
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Telefon" class="form-label fw-semibold"></label>
+                        <input asp-for="Telefon" class="form-control" placeholder="05XX XXX XX XX" />
+                        <span asp-validation-for="Telefon" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control bg-light" readonly />
+                    </div>
+                </div>
+
+                @if (Model.VeterinerMi)
+                {
+                    <hr class="my-4" />
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0" style="color: var(--primary);">
+                            <i class="bi bi-heart-pulse me-2"></i>Hekimlik &amp; Çalışma Saatleri
+                        </h5>
+                        <span class="small text-muted">Randevu slotları bu saatlere göre açılır</span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="UzmanlikAlani" class="form-label fw-semibold"></label>
+                            <input asp-for="UzmanlikAlani" class="form-control" placeholder="Örn: İç Hastalıkları, Cerrahi" />
+                            <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="MusaitlikBaslangic" class="form-label fw-semibold"></label>
+                            <input asp-for="MusaitlikBaslangic" type="time" class="form-control" />
+                            <span asp-validation-for="MusaitlikBaslangic" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="MusaitlikBitis" class="form-label fw-semibold"></label>
+                            <input asp-for="MusaitlikBitis" type="time" class="form-control" />
+                            <span asp-validation-for="MusaitlikBitis" class="text-danger small"></span>
+                        </div>
+
+                        @if (Model.VerdigiHizmetler.Any())
+                        {
+                            <div class="col-12">
+                                <label class="form-label small text-muted d-block">Tanımlı Hizmet Yetkileriniz</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var h in Model.VerdigiHizmetler)
+                                    {
+                                        <span class="badge rounded-pill px-3 py-2" style="background-color: var(--primary-soft); color: var(--primary);">@h</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <hr class="my-4" />
+                <h5 class="fw-bold mb-1">Şifre Güncelleme</h5>
+                <p class="small text-muted mb-3">Şifrenizi değiştirmek istemiyorsanız bu alanları boş bırakabilirsiniz.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="MevcutSifre" class="form-label small fw-semibold"></label>
+                        <input asp-for="MevcutSifre" class="form-control" />
+                        <span asp-validation-for="MevcutSifre" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="YeniSifre" class="form-label small fw-semibold"></label>
+                        <input asp-for="YeniSifre" class="form-control" />
+                        <span asp-validation-for="YeniSifre" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="YeniSifreTekrar" class="form-label small fw-semibold"></label>
+                        <input asp-for="YeniSifreTekrar" class="form-control" />
+                        <span asp-validation-for="YeniSifreTekrar" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-vet-primary px-4">
+                        <i class="bi bi-check2-circle me-2"></i>Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

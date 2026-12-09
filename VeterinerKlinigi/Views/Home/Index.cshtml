@@ -46,7 +46,18 @@
                 <div class="mt-4 pt-2 d-flex flex-wrap align-items-center gap-4">
                     @if (isAuth)
                     {
-                        <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary text-uppercase">RANDEVU AL</a>
+                        @if (User.IsInRole("Veteriner"))
+{
+    <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-vet-primary text-uppercase">HEKİM PANELİNE GİT</a>
+}
+else if (User.IsInRole("Admin"))
+{
+    <a asp-controller="Klinik" asp-action="Index" class="btn btn-vet-primary text-uppercase">YÖNETİM PANELİ</a>
+}
+else
+{
+    <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary text-uppercase">RANDEVU AL</a>
+}
                     }
                     else
                     {
@@ -195,7 +206,18 @@
                     </p>
                     @if (isAuth)
                     {
-                        <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary text-uppercase flex-shrink-0">HEMEN RANDEVU AL</a>
+                        @if (User.IsInRole("Veteriner"))
+{
+    <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-vet-primary text-uppercase flex-shrink-0">HEKİM PANELİNE GİT</a>
+}
+else if (User.IsInRole("Admin"))
+{
+    <a asp-controller="Klinik" asp-action="Index" class="btn btn-vet-primary text-uppercase flex-shrink-0">YÖNETİM PANELİ</a>
+}
+else
+{
+    <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary text-uppercase flex-shrink-0">HEMEN RANDEVU AL</a>
+}
                     }
                     else
                     {
