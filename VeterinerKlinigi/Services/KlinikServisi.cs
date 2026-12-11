@@ -85,7 +85,7 @@ namespace VeterinerKlinigi.Services
 
             if (!string.IsNullOrWhiteSpace(hayvanAdi))
             {
-                string aranan = hayvanAdi.Trim().ToLower();
+                string aranan = TurkceKucult(hayvanAdi.Trim());
                 sorgu = sorgu.Where(a => a.EvcilHayvan != null && a.EvcilHayvan.Ad.ToLower().Contains(aranan));
             }
 
@@ -225,6 +225,153 @@ namespace VeterinerKlinigi.Services
                 Mesaj = "Randevunuz 'Bekliyor' durumunda başarıyla oluşturuldu.",
                 Randevu = yeniRandevu
             };
+        }
+
+        public async Task<UzmanOneriSonucu> UzmanOnerAsync(string belirtiler, DateTime tarih)
+        {
+            if (string.IsNullOrWhiteSpace(belirtiler))
+            {
+                return new UzmanOneriSonucu
+                {
+                    Basarili = false,
+                    Mesaj = "Lütfen değerlendirilecek belirtileri giriniz."
+                };
+            }
+
+            if (tarih.Date < DateTime.Today)
+            {
+                return new UzmanOneriSonucu
+                {
+                    Basarili = false,
+                    Mesaj = "Geçmiş bir tarih için saat önerisi yapılamaz."
+                };
+            }
+
+            if (tarih.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            {
+                return new UzmanOneriSonucu
+                {
+                    Basarili = false,
+                    Mesaj = "Kliniğimiz yalnızca hafta içi (09:00 – 18:00) hizmet vermektedir. Lütfen hafta içi bir tarih seçiniz."
+                };
+            }
+
+            string metin = TurkceKucult(belirtiler);
+
+            // 1. Deterministik Triyaj Kurallari (Belirti -> Uzmanlik ve On Tani Kategorisi)
+            var kurallar = new List<(string Kategori, string UzmanlikAnahtar, string[] BelirtiAnahtarlari)>
+            {
+                ("Dermatolojik ve Kulak Bulguları", "dermatoloji", new[] { "kaşıntı", "tüy", "kızarıklık", "deri", "egzama", "mantar", "kulak", "pire", "kene", "kepek", "yara", "kabuk" }),
+                ("Ortopedi, Travma ve Cerrahi Bulgular", "cerrahi", new[] { "topallama", "aksama", "kırık", "çarpma", "düşme", "kanama", "şişlik", "ameliyat", "kısırlaştırma", "travma", "incinme", "yutma" }),
+                ("Ağız ve Diş Sağlığı Bulguları", "diş", new[] { "diş", "ağız kokusu", "diş eti", "salya", "çiğneme", "tartar" }),
+                ("Göz Hastalıkları Bulguları", "göz", new[] { "göz", "çapak", "sulanma", "görme" }),
+                ("Koruyucu Hekimlik ve Aşı Takibi", "aşı", new[] { "aşı", "parazit", "rutin", "kontrol", "check-up" }),
+                ("Sindirim, Solunum ve İç Hastalıkları Bulguları", "iç hastalıkları", new[] { "kusma", "ishal", "iştahsızlık", "ateş", "halsizlik", "öksürük", "hapşırık", "nefes", "idrar", "kabızlık", "titreme", "mide", "karın" })
+            };
+
+            string secilenKategori = "Genel Klinik Değerlendirme";
+            string hedefUzmanlik = "iç hastalıkları";
+
+            foreach (var kural in kurallar)
+            {
+                if (kural.BelirtiAnahtarlari.Any(anahtar => metin.Contains(anahtar)))
+                {
+                    secilenKategori = kural.Kategori;
+                    hedefUzmanlik = kural.UzmanlikAnahtar;
+                    break;
+                }
+            }
+
+            // 2. Veritabanindaki Gercek Hekim ve Hizmetlerle Eslestir
+            var veterinerler = await _context.Veterinerler
+                .AsNoTracking()
+                .Include(v => v.User)
+                .Include(v => v.VeterinerHizmetler)
+                    .ThenInclude(vh => vh.Hizmet)
+                .ToListAsync();
+
+            var hizmetler = await _context.Hizmetler.AsNoTracking().ToListAsync();
+            if (!veterinerler.Any() || !hizmetler.Any())
+            {
+                return new UzmanOneriSonucu
+                {
+                    Basarili = false,
+                    Mesaj = "Klinikte tanımlı veteriner hekim veya hizmet kaydı bulunamadı."
+                };
+            }
+
+            // Ilgili uzmanlik alanina sahip hekimleri ara; yoksa genel/dahiliye hekimine yonlendir
+            var eslesenHekimler = veterinerler
+                .Where(v => TurkceKucult(v.UzmanlikAlani).Contains(hedefUzmanlik))
+                .ToList();
+
+            bool tamUzmanBulundu = eslesenHekimler.Any();
+            if (!tamUzmanBulundu)
+            {
+                eslesenHekimler = veterinerler
+                    .Where(v => TurkceKucult(v.UzmanlikAlani).Contains("iç") || TurkceKucult(v.UzmanlikAlani).Contains("genel"))
+                    .ToList();
+
+                if (!eslesenHekimler.Any())
+                    eslesenHekimler = veterinerler;
+            }
+
+            var hedefVetIds = eslesenHekimler.Select(v => v.Id).ToHashSet();
+
+            // Secilen hekimlerin verebildigi en uygun hizmeti (tercihen muayene/ilgili hizmet) sec
+            var adayHizmetler = eslesenHekimler
+                .SelectMany(v => v.VeterinerHizmetler)
+                .Where(vh => vh.Hizmet != null)
+                .Select(vh => vh.Hizmet!)
+                .DistinctBy(h => h.Id)
+                .ToList();
+
+            var secilenHizmet = adayHizmetler.FirstOrDefault(h => TurkceKucult(h.Ad).Contains(hedefUzmanlik))
+                ?? adayHizmetler.FirstOrDefault(h => TurkceKucult(h.Ad).Contains("muayene"))
+                ?? adayHizmetler.FirstOrDefault()
+                ?? hizmetler.First();
+
+            var tumSlotlar = await GetUygunSaatlerAsync(secilenHizmet.Id, tarih.Date);
+            var filtrelenmisSlotlar = tumSlotlar
+                .Where(s => hedefVetIds.Contains(s.VeterinerId))
+                .ToList();
+
+            if (!filtrelenmisSlotlar.Any())
+                filtrelenmisSlotlar = tumSlotlar;
+
+            string onerilenUzmanlikEtiketi = filtrelenmisSlotlar.FirstOrDefault()?.UzmanlikAlani
+                ?? eslesenHekimler.First().UzmanlikAlani;
+
+            string aciklamaMesaji = tamUzmanBulundu
+                ? $"Girilen belirtiler '{secilenKategori}' kapsamında değerlendirilerek {onerilenUzmanlikEtiketi} uzmanına yönlendirildi."
+                : $"Girilen belirtiler '{secilenKategori}' kapsamında değerlendirildi; ön muayene için {onerilenUzmanlikEtiketi} birimi önerildi.";
+
+            return new UzmanOneriSonucu
+            {
+                Basarili = true,
+                Mesaj = aciklamaMesaji,
+                OnTaniKategorisi = secilenKategori,
+                OnerilenUzmanlik = onerilenUzmanlikEtiketi,
+                OnerilenHizmetId = secilenHizmet.Id,
+                OnerilenHizmetAdi = secilenHizmet.Ad,
+                SureDakika = secilenHizmet.SureDakika,
+                Ucret = secilenHizmet.Ucret,
+                Tarih = tarih.Date,
+                UygunHekimler = filtrelenmisSlotlar
+            };
+        }
+
+        private static string TurkceKucult(string metin)
+        {
+            return metin
+                .Replace("İ", "i")
+                .Replace("I", "ı")
+                .Replace("Ş", "ş")
+                .Replace("Ğ", "ğ")
+                .Replace("Ü", "ü")
+                .Replace("Ö", "ö")
+                .Replace("Ç", "ç")
+                .ToLowerInvariant();
         }
     }
 }
