@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 using VeterinerKlinigi.ViewModels;
 
 namespace VeterinerKlinigi.Controllers
@@ -11,19 +12,23 @@ namespace VeterinerKlinigi.Controllers
     [Authorize]
     public class ProfilController : Controller
     {
-        private readonly UserManager<ApplicationUser> _userManager;
+              private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly AppDbContext _context;
+        private readonly IMcpTokenService _mcpTokenService;
 
         public ProfilController(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            AppDbContext context)
+            AppDbContext context,
+            IMcpTokenService mcpTokenService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
+            _mcpTokenService = mcpTokenService;
         }
+
 
         // GET: /Profil
         [HttpGet]
@@ -157,6 +162,18 @@ namespace VeterinerKlinigi.Controllers
                     .Select(vh => vh.Hizmet!.Ad)
                     .ToList() ?? new List<string>()
             };
+        }
+        // POST: /Profil/McpTokenOlustur
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpTokenOlustur()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Challenge();
+
+            TempData["McpToken"] = _mcpTokenService.TokenOlustur(user.Id, TimeSpan.FromHours(24));
+            TempData["Basari"] = "24 saat geçerli kişisel MCP erişim anahtarınız oluşturuldu.";
+            return RedirectToAction(nameof(Index));
         }
 
         private string RolEtiketiGetir()

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
@@ -32,6 +32,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<VeterinerKlinigi.Services.IKlinikServisi, VeterinerKlinigi.Services.KlinikServisi>();
+builder.Services.AddScoped<VeterinerKlinigi.Services.IMcpTokenService, VeterinerKlinigi.Services.McpTokenService>();
+builder.Services.AddScoped<VeterinerKlinigi.Services.IMcpSunucuServisi, VeterinerKlinigi.Services.McpSunucuServisi>();
 
 var app = builder.Build();
 
@@ -56,5 +58,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 // Uygulama ba�larken roller, Admin hesab� ve klinik bilgisi yoksa otomatik olu�turur
 await DbSeeder.SeedAsync(app.Services);
+await DemoVeriSeeder.SeedDemoAsync(app.Services);
 
 app.Run();
+
