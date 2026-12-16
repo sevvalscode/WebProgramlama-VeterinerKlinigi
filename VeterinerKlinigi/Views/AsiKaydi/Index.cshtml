@@ -2,14 +2,22 @@
 @{
     ViewData["Title"] = "Aşı Takvimi ve Kayıtları";
     string seciliDurum = ViewBag.SeciliDurum as string ?? "";
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    bool isAdmin = User.IsInRole("Admin");
 }
 
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
     <div>
         <span class="vet-pill-badge mb-2">Koruyucu Sağlık Takibi</span>
         <h2 class="fw-bold mb-0">
-            @(ViewBag.SeciliHayvanAd != null ? $"{ViewBag.SeciliHayvanAd} — Aşı Takvimi" : "Aşı Kayıtları ve Takvimi")
+            @(ViewBag.SeciliHayvanAd != null
+                ? $"{ViewBag.SeciliHayvanAd} — Aşı Takvimi"
+                : (isStaff ? "Klinik Geneli Aşı Takvimi" : "Aşı Kayıtları ve Takvimi"))
         </h2>
+        @if (isStaff)
+        {
+            <p class="text-muted small mb-0 mt-1">Gecikmiş veya yaklaşan dozları takip ederek hasta sahipleriyle iletişime geçebilir ve randevu planlayabilirsiniz.</p>
+        }
     </div>
     <div class="d-flex gap-2">
         @if (ViewBag.SeciliHayvanId != null)
@@ -45,7 +53,7 @@
         <div class="text-center py-5">
             <div class="vet-icon-circle bg-soft-purple mx-auto mb-3"><i class="bi bi-shield-plus"></i></div>
             <h5 class="fw-bold">Kayıtlı aşı bilgisi bulunamadı</h5>
-            <p class="text-muted small mb-3">Evcil hayvanlarınızın yapılan aşılarını ve gelecek doz hatırlatmalarını buradan yönetebilirsiniz.</p>
+            <p class="text-muted small mb-3">Evcil hayvanların yapılan aşılarını ve gelecek doz hatırlatmalarını buradan yönetebilirsiniz.</p>
             <a asp-action="Create" asp-route-evcilHayvanId="@ViewBag.SeciliHayvanId" class="btn btn-vet-primary">İlk Aşı Kaydını Ekle</a>
         </div>
     }
@@ -56,6 +64,10 @@
                 <thead class="table-light">
                     <tr>
                         <th>Evcil Hayvan</th>
+                        @if (isStaff)
+                        {
+                            <th>Hasta Sahibi &amp; İletişim</th>
+                        }
                         <th>Aşı Adı</th>
                         <th>Yapıldığı Tarih</th>
                         <th>Sonraki Doz</th>
@@ -67,6 +79,7 @@
                     @foreach (var item in Model)
                     {
                         var bugun = DateTime.Today;
+                        bool acilVeyaYaklasan = item.SonrakiDozTarihi.HasValue && item.SonrakiDozTarihi.Value.Date <= bugun.AddDays(30);
                         <tr>
                             <td>
                                 <a asp-controller="EvcilHayvan" asp-action="Details" asp-route-id="@item.EvcilHayvanId"
@@ -75,6 +88,26 @@
                                 </a>
                                 <div class="small text-muted">@item.EvcilHayvan?.Tur / @item.EvcilHayvan?.Irk</div>
                             </td>
+                            @if (isStaff)
+                            {
+                                <td>
+                                    <div class="fw-semibold">@(item.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.EvcilHayvan?.Sahip?.Email))
+                                    {
+                                        var konu = Uri.EscapeDataString($"PatiVet Aşı Hatırlatması: {item.EvcilHayvan.Ad} - {item.AsiAdi}");
+                                        var icerik = Uri.EscapeDataString($"Merhaba {item.EvcilHayvan.Sahip.AdSoyad},\n\n{item.EvcilHayvan.Ad} isimli dostumuzun {item.AsiAdi} aşısı için sonraki doz tarihi ({item.SonrakiDozTarihi?.ToString("dd.MM.yyyy")}) gelmiştir. Uygun zamanınız için randevu oluşturmanızı rica ederiz.\n\nSağlıklı günler dileriz,\nPatiVet Veteriner Kliniği");
+                                        <a href="mailto:@item.EvcilHayvan.Sahip.Email?subject=@konu&body=@icerik"
+                                           class="small text-decoration-none d-inline-flex align-items-center gap-1"
+                                           style="color: var(--primary);" title="E-posta ile hatırlatma gönder">
+                                            <i class="bi bi-envelope-fill"></i>@item.EvcilHayvan.Sahip.Email
+                                        </a>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(item.EvcilHayvan?.Sahip?.PhoneNumber))
+                                    {
+                                        <div class="small text-muted"><i class="bi bi-telephone me-1"></i>@item.EvcilHayvan.Sahip.PhoneNumber</div>
+                                    }
+                                </td>
+                            }
                             <td class="fw-semibold">@item.AsiAdi</td>
                             <td>@item.YapildigiTarih.ToString("dd.MM.yyyy")</td>
                             <td>@(item.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
@@ -96,7 +129,14 @@
                                     <span class="badge rounded-pill" style="background-color: var(--sage-soft); color: var(--sage);">Planlandı</span>
                                 }
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                @if (isAdmin && acilVeyaYaklasan)
+                                {
+                                    <a asp-controller="Randevu" asp-action="Create" asp-route-evcilHayvanId="@item.EvcilHayvanId"
+                                       class="btn btn-vet-primary btn-sm me-1" title="Bu hasta için randevu oluştur">
+                                        <i class="bi bi-calendar-plus me-1"></i>Randevu Aç
+                                    </a>
+                                }
                                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-vet-outline btn-sm me-1">Düzenle</a>
                                 <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
                                       onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">

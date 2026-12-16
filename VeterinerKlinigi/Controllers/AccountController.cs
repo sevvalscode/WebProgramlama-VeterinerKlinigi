@@ -43,7 +43,7 @@ namespace VeterinerKlinigi.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            ModelState.AddModelError(string.Empty, "E-posta veya þifre hatalý.");
+            ModelState.AddModelError(string.Empty, "E-posta veya ï¿½ifre hatalï¿½.");
             return View(model);
         }
 
@@ -71,7 +71,7 @@ namespace VeterinerKlinigi.Controllers
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
-                // Kayýt olan her yeni kullanýcý varsayýlan olarak Hayvan Sahibi ('Uye') rolü alýr
+                // Kayï¿½t olan her yeni kullanï¿½cï¿½ varsayï¿½lan olarak Hayvan Sahibi ('Uye') rolï¿½ alï¿½r
                 await _userManager.AddToRoleAsync(user, "Uye");
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 return RedirectToAction("Index", "Home");

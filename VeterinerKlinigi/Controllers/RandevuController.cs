@@ -61,11 +61,12 @@ namespace VeterinerKlinigi.Controllers
         public async Task<IActionResult> Create(int? hizmetId, int? evcilHayvanId)
         {
             var userId = GetCurrentUserId();
-            var hayvanSayisi = User.IsInRole("Admin")
+            var isAdmin = User.IsInRole("Admin");
+            var hayvanSayisi = isAdmin
                 ? await _context.EvcilHayvanlar.CountAsync()
                 : await _context.EvcilHayvanlar.CountAsync(h => h.SahipId == userId);
 
-            if (hayvanSayisi == 0)
+            if (!isAdmin && hayvanSayisi == 0)
             {
                 TempData["Hata"] = "Randevu oluşturabilmek için önce en az bir evcil hayvan eklemelisiniz.";
                 return RedirectToAction("Create", "EvcilHayvan");
@@ -90,13 +91,125 @@ namespace VeterinerKlinigi.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Uye,Admin")]
-        public async Task<IActionResult> Create(RandevuOlusturViewModel model)
+        public async Task<IActionResult> Create(
+            RandevuOlusturViewModel model,
+            bool yeniHastaKaydi = false,
+            string? sahipId = null,
+            bool yeniSahipOlustur = false,
+            string? yeniSahipAdSoyad = null,
+            string? yeniSahipEmail = null,
+            string? yeniHayvanAd = null,
+            string? yeniHayvanTur = null,
+            string? yeniHayvanIrk = null)
         {
             var userId = GetCurrentUserId();
+            var isAdmin = User.IsInRole("Admin");
 
-            // Admin başka bir üyenin hayvanına randevu açıyorsa hayvanın gerçek sahibini doğrula
+            if (isAdmin && yeniHastaKaydi)
+            {
+                ModelState.Remove(nameof(model.EvcilHayvanId));
+
+                if (string.IsNullOrWhiteSpace(yeniHayvanAd))
+                    ModelState.AddModelError(string.Empty, "Yeni hasta adı zorunludur.");
+
+                if (string.IsNullOrWhiteSpace(yeniHayvanTur))
+                    ModelState.AddModelError(string.Empty, "Yeni hasta türü zorunludur.");
+
+                string? secilenSahipId = sahipId;
+
+                if (yeniSahipOlustur)
+                {
+                    if (string.IsNullOrWhiteSpace(yeniSahipAdSoyad) || string.IsNullOrWhiteSpace(yeniSahipEmail))
+                    {
+                        ModelState.AddModelError(string.Empty, "Yeni sahip için Ad Soyad ve E-posta alanları zorunludur.");
+                    }
+                    else
+                    {
+                        var userManager = HttpContext.RequestServices.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ApplicationUser>>();
+                        var mevcutKullanici = await userManager.FindByEmailAsync(yeniSahipEmail.Trim());
+                        if (mevcutKullanici != null)
+                        {
+                            secilenSahipId = mevcutKullanici.Id;
+                        }
+                        else
+                        {
+                            var yeniUser = new ApplicationUser
+                            {
+                                UserName = yeniSahipEmail.Trim(),
+                                Email = yeniSahipEmail.Trim(),
+                                AdSoyad = yeniSahipAdSoyad.Trim(),
+                                EmailConfirmed = true
+                            };
+                            var createRes = await userManager.CreateAsync(yeniUser, "PatiVet123!");
+                            if (createRes.Succeeded)
+                            {
+                                await userManager.AddToRoleAsync(yeniUser, "Uye");
+                                secilenSahipId = yeniUser.Id;
+                            }
+                            else
+                            {
+                                foreach (var err in createRes.Errors)
+                                    ModelState.AddModelError(string.Empty, err.Description);
+                            }
+                        }
+                    }
+                }
+                else if (string.IsNullOrWhiteSpace(secilenSahipId))
+                {
+                    secilenSahipId = userId;
+                }
+
+                if (!TimeSpan.TryParse(model.SecilenSaat, out var saatYeni))
+                {
+                    ModelState.AddModelError("SecilenSaat", "Lütfen müsait bir saat dilimi seçiniz.");
+                }
+
+                if (ModelState.IsValid && !string.IsNullOrWhiteSpace(secilenSahipId))
+                {
+                    var yeniHayvan = new EvcilHayvan
+                    {
+                        Ad = yeniHayvanAd!.Trim(),
+                        Tur = yeniHayvanTur!.Trim(),
+                        Irk = string.IsNullOrWhiteSpace(yeniHayvanIrk) ? "Belirtilmedi" : yeniHayvanIrk.Trim(),
+                        SahipId = secilenSahipId
+                    };
+
+                    _context.EvcilHayvanlar.Add(yeniHayvan);
+                    await _context.SaveChangesAsync();
+
+                    var baslangicZamaniYeni = model.Tarih.Date.Add(saatYeni);
+                    var sonucYeni = await _klinikServisi.RandevuOlusturAsync(
+                        secilenSahipId,
+                        yeniHayvan.Id,
+                        model.VeterinerId,
+                        model.HizmetId,
+                        baslangicZamaniYeni);
+
+                    if (sonucYeni.Basarili)
+                    {
+                        TempData["Basari"] = $"Yeni hasta ({yeniHayvan.Ad}) ve randevu başarıyla oluşturuldu.";
+                        return RedirectToAction(nameof(Index));
+                    }
+
+                    _context.EvcilHayvanlar.Remove(yeniHayvan);
+                    await _context.SaveChangesAsync();
+                    ModelState.AddModelError(string.Empty, sonucYeni.Mesaj);
+                }
+
+                ViewBag.YeniHastaKaydi = true;
+                ViewBag.YeniSahipOlustur = yeniSahipOlustur;
+                ViewBag.SeciliSahipId = sahipId;
+                ViewBag.YeniSahipAdSoyad = yeniSahipAdSoyad;
+                ViewBag.YeniSahipEmail = yeniSahipEmail;
+                ViewBag.YeniHayvanAd = yeniHayvanAd;
+                ViewBag.YeniHayvanTur = yeniHayvanTur;
+                ViewBag.YeniHayvanIrk = yeniHayvanIrk;
+                await SecimListeleriniYukleAsync(model.EvcilHayvanId, model.HizmetId);
+                return View(model);
+            }
+
             string hedefSahipId = userId;
-            if (User.IsInRole("Admin"))
+            if (isAdmin)
             {
                 var hayvan = await _context.EvcilHayvanlar.AsNoTracking().FirstOrDefaultAsync(h => h.Id == model.EvcilHayvanId);
                 if (hayvan != null)
@@ -130,7 +243,6 @@ namespace VeterinerKlinigi.Controllers
             await SecimListeleriniYukleAsync(model.EvcilHayvanId, model.HizmetId);
             return View(model);
         }
-
         // POST: /Randevu/IptalEt/5
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -202,6 +314,16 @@ namespace VeterinerKlinigi.Controllers
                 h.Id,
                 Ad = $"{h.Ad} ({h.SureDakika} dk • ₺{h.Ucret:N0})"
             }), "Id", "Ad", seciliHizmetId);
+
+            if (User.IsInRole("Admin"))
+            {
+                var uyeler = await _context.Users.AsNoTracking().OrderBy(u => u.AdSoyad).ToListAsync();
+                ViewBag.Uyeler = new SelectList(uyeler.Select(u => new
+                {
+                    u.Id,
+                    Ad = $"{u.AdSoyad} ({u.Email})"
+                }), "Id", "Ad", ViewBag.SeciliSahipId as string);
+            }
         }
     }
 }

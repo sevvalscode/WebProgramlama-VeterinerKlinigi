@@ -1,6 +1,9 @@
 @model VeterinerKlinigi.ViewModels.RandevuOlusturViewModel
 @{
     ViewData["Title"] = "Yeni Randevu Al";
+    bool isAdmin = User.IsInRole("Admin");
+    bool yeniHastaKaydi = ViewBag.YeniHastaKaydi as bool? ?? false;
+    bool yeniSahipOlustur = ViewBag.YeniSahipOlustur as bool? ?? false;
 }
 
 <div class="row justify-content-center">
@@ -13,8 +16,62 @@
             <form asp-action="Create" method="post" id="randevuForm">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-4"></div>
 
+                @if (isAdmin)
+                {
+                    <div class="p-3 rounded-4 border mb-4" style="background-color: var(--surface);">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="yeniHastaSwitch" name="yeniHastaKaydi" value="true" @(yeniHastaKaydi ? "checked" : "") />
+                            <label class="form-check-label fw-semibold" for="yeniHastaSwitch">
+                                Kliniğe yeni gelen hasta için anında hasta kaydı aç ve randevu oluştur
+                            </label>
+                        </div>
+
+                        <div id="yeniHastaAlanlari" class="row g-3 mt-2" style="@(yeniHastaKaydi ? "" : "display:none;")">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Hasta Adı *</label>
+                                <input type="text" name="yeniHayvanAd" value="@ViewBag.YeniHayvanAd" class="form-control" placeholder="Örn: Tarçın" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Tür *</label>
+                                <input type="text" name="yeniHayvanTur" value="@ViewBag.YeniHayvanTur" class="form-control" placeholder="Örn: Kedi / Köpek" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold small">Irk</label>
+                                <input type="text" name="yeniHayvanIrk" value="@ViewBag.YeniHayvanIrk" class="form-control" placeholder="Örn: Tekir" />
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="yeniSahipSwitch" name="yeniSahipOlustur" value="true" @(yeniSahipOlustur ? "checked" : "") />
+                                    <label class="form-check-label small fw-semibold" for="yeniSahipSwitch">
+                                        Yeni sahip hesabı oluştur (işaretlenmezse mevcut üye seçilir)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="mevcutSahipAlani" class="col-12" style="@(yeniSahipOlustur ? "display:none;" : "")">
+                                <label class="form-label fw-semibold small">Hayvan Sahibi</label>
+                                <select name="sahipId" asp-items="ViewBag.Uyeler" class="form-select">
+                                    <option value="">Kayıtlı üye seçiniz (veya boş bırakın)...</option>
+                                </select>
+                            </div>
+
+                            <div id="yeniSahipAlanlari" class="row g-3 mt-0" style="@(yeniSahipOlustur ? "" : "display:none;")">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Yeni Sahip Ad Soyad *</label>
+                                    <input type="text" name="yeniSahipAdSoyad" value="@ViewBag.YeniSahipAdSoyad" class="form-control" placeholder="Ad Soyad" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Yeni Sahip E-posta *</label>
+                                    <input type="email" name="yeniSahipEmail" value="@ViewBag.YeniSahipEmail" class="form-control" placeholder="ornek@eposta.com" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-md-6" id="mevcutHayvanAlani" style="@(isAdmin && yeniHastaKaydi ? "display:none;" : "")">
                         <label asp-for="EvcilHayvanId" class="form-label fw-semibold"></label>
                         <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select">
                             <option value="0">Dostunuzu seçiniz...</option>
@@ -71,6 +128,29 @@
         const tarihInput = document.getElementById('tarihInput');
         const slotContainer = document.getElementById('slotContainer');
         const secilenSaatInput = document.getElementById('secilenSaatInput');
+
+        const yeniHastaSwitch = document.getElementById('yeniHastaSwitch');
+        const yeniHastaAlanlari = document.getElementById('yeniHastaAlanlari');
+        const mevcutHayvanAlani = document.getElementById('mevcutHayvanAlani');
+        const yeniSahipSwitch = document.getElementById('yeniSahipSwitch');
+        const mevcutSahipAlani = document.getElementById('mevcutSahipAlani');
+        const yeniSahipAlanlari = document.getElementById('yeniSahipAlanlari');
+
+        if (yeniHastaSwitch) {
+            yeniHastaSwitch.addEventListener('change', () => {
+                const aktif = yeniHastaSwitch.checked;
+                if (yeniHastaAlanlari) yeniHastaAlanlari.style.display = aktif ? '' : 'none';
+                if (mevcutHayvanAlani) mevcutHayvanAlani.style.display = aktif ? 'none' : '';
+            });
+        }
+
+        if (yeniSahipSwitch) {
+            yeniSahipSwitch.addEventListener('change', () => {
+                const yeniSahip = yeniSahipSwitch.checked;
+                if (mevcutSahipAlani) mevcutSahipAlani.style.display = yeniSahip ? 'none' : '';
+                if (yeniSahipAlanlari) yeniSahipAlanlari.style.display = yeniSahip ? '' : 'none';
+            });
+        }
 
         let guncelHekimVerileri = [];
 
