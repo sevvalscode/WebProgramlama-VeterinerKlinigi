@@ -545,7 +545,12 @@ document.addEventListener("DOMContentLoaded", function () {
         const q = temiz.toLocaleLowerCase("tr-TR");
 
         try {
-            if (q.includes("aşı") || q.includes("asi") || q.includes("takvim") || q.includes("karma") || q.includes("kuduz")) {
+            const asiRegex = /(^|[^a-zçğıöşü])(aşı|asi|aşısı|aşısını|aşım|aşılar|aşıları|takvim|takvimi|takvimim|karma|kuduz)($|[^a-zçğıöşü])/;
+            const dostRegex = /(^|[^a-zçğıöşü])(dost|dostlar|dostlarım|hayvan|hayvanlar|hayvanlarım|kedi|kedim|köpek|kopek|köpeğim)($|[^a-zçğıöşü])/;
+            const randevuRegex = /(^|[^a-zçğıöşü])(randevu|randevum|randevular|randevularım)($|[^a-zçğıöşü])/;
+            const hizmetRegex = /(^|[^a-zçğıöşü])(hizmet|hizmetler|hizmetleri|ücret|ucret|ücretler|fiyat|fiyatlar)($|[^a-zçğıöşü])/;
+
+            if (asiRegex.test(q)) {
                 if (!isAuthenticated) {
                     balon.textContent = "";
                     girisUyarisiGoster(balon);
@@ -588,7 +593,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 link.textContent = "Bu tarihe randevu oluştur →";
                 balon.appendChild(link);
             }
-            else if (q.includes("dost") || q.includes("hayvan") || q.includes("kedi") || q.includes("köpek") || q.includes("kopek")) {
+            else if (dostRegex.test(q)) {
                 if (!isAuthenticated) {
                     balon.textContent = "";
                     girisUyarisiGoster(balon);
@@ -608,7 +613,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     balon.appendChild(kart);
                 });
             }
-            else if (q.includes("randevu")) {
+            else if (randevuRegex.test(q)) {
                 if (!isAuthenticated) {
                     balon.textContent = "";
                     girisUyarisiGoster(balon);
@@ -628,7 +633,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     balon.appendChild(kart);
                 });
             }
-            else if (q.includes("hizmet") || q.includes("ücret") || q.includes("ucret") || q.includes("fiyat")) {
+            else if (hizmetRegex.test(q)) {
                 const sonuc = await mcpAracCagir("hizmetleri_listele", {});
                 balon.textContent = "";
                 const liste = sonuc.kayitlar || sonuc.hizmetler || [];
