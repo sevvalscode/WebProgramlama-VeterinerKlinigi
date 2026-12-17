@@ -1,7 +1,7 @@
 @model IEnumerable<VeterinerKlinigi.Models.EvcilHayvan>
 @{
     ViewData["Title"] = "Evcil Hayvanlarım";
-    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    bool isStaff = User.IsInRole(KlinikSabitleri.RolAdmin) || User.IsInRole(KlinikSabitleri.RolVeteriner);
     string seciliTur = ViewBag.SeciliTur as string ?? "";
 }
 
@@ -10,7 +10,7 @@
         <span class="vet-pill-badge mb-2">Hasta &amp; Dost Kayıtları</span>
         <h2 class="fw-bold mb-0">@(isStaff ? "Kayıtlı Tüm Evcil Hayvanlar" : "Evcil Hayvanlarım")</h2>
     </div>
-    @if (!User.IsInRole("Veteriner"))
+    @if (!User.IsInRole(KlinikSabitleri.RolVeteriner))
     {
         <a asp-action="Create" class="btn btn-vet-primary">
             <i class="bi bi-plus-circle me-2"></i>Yeni Dost Ekle
@@ -71,7 +71,7 @@
         </div>
         <h5 class="fw-bold">Kayıtlı evcil hayvan bulunamadı</h5>
         <p class="text-muted mb-3">Randevu oluşturmak ve aşı takvimini takip etmek için evcil hayvanınızı ekleyin.</p>
-        @if (!User.IsInRole("Veteriner"))
+        @if (!User.IsInRole(KlinikSabitleri.RolVeteriner))
         {
             <a asp-action="Create" class="btn btn-vet-primary">İlk Dostumu Ekle</a>
         }
@@ -99,13 +99,13 @@ else
                     <div>
                         @if (!string.IsNullOrEmpty(h.FotografYolu))
                         {
-                            <img src="@h.FotografYolu" alt="@h.Ad" class="w-100" style="height: 215px; object-fit: cover;" />
+                            <img src="@h.FotografYolu" alt="@h.Ad" class="w-100 pv-pet-card-img" />
                         }
                         else
                         {
-                            <div class="d-flex flex-column align-items-center justify-content-center"
-                                 style="height: 175px; background: linear-gradient(135deg, var(--surface) 0%, rgba(102,103,171,0.12) 100%);">
-                                <i class="bi bi-heart-fill fs-1 mb-1" style="color: var(--primary); opacity: 0.4;"></i>
+                            <div class="d-flex flex-column align-items-center justify-content-center pv-pet-placeholder"
+                                >
+                                <i class="bi bi-heart-fill fs-1 mb-1 pv-pet-placeholder-icon"></i>
                                 <span class="small text-muted">Fotoğraf eklenmedi</span>
                             </div>
                         }
@@ -113,7 +113,7 @@ else
                         <div class="p-4">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <h5 class="fw-bold mb-0">@h.Ad</h5>
-                                <span class="badge rounded-pill" style="background-color: var(--apricot-soft); color: #C96A16;">
+                                <span class="badge rounded-pill pv-badge-warning">
                                     @h.Tur
                                 </span>
                             </div>
@@ -122,19 +122,19 @@ else
 
                             @if (isStaff)
                             {
-                                <p class="small mb-2" style="color: var(--primary);">
+                                <p class="small mb-2 pv-text-primary">
                                     <i class="bi bi-person-badge me-1"></i> Sahip: <strong>@h.Sahip?.AdSoyad</strong>
                                 </p>
                             }
 
                             <div class="d-flex flex-wrap gap-2 mt-3">
-                                <span class="small px-2.5 py-1 rounded-pill" style="background-color: var(--surface); color: var(--foreground);">
-                                    <i class="bi bi-shield-check me-1" style="color: var(--primary);"></i>
+                                <span class="small px-2.5 py-1 rounded-pill pv-chip-surface">
+                                    <i class="bi bi-shield-check me-1 pv-text-primary"></i>
                                     <strong>@h.AsiKayitlari.Count</strong> aşı kaydı
                                 </span>
                                 @if (yaklasanAsi?.SonrakiDozTarihi != null)
                                 {
-                                    <span class="small px-2.5 py-1 rounded-pill" style="background-color: var(--sage-soft); color: var(--sage);">
+                                    <span class="small px-2.5 py-1 rounded-pill pv-badge-success">
                                         Sonraki doz: @yaklasanAsi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
                                     </span>
                                 }
@@ -149,7 +149,7 @@ else
                         <a asp-controller="AsiKaydi" asp-action="Index" asp-route-evcilHayvanId="@h.Id" class="btn btn-vet-outline btn-sm">
                             Aşılar
                         </a>
-                        @if (!User.IsInRole("Veteriner"))
+                        @if (!User.IsInRole(KlinikSabitleri.RolVeteriner))
                         {
                             <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-vet-outline btn-sm" title="Düzenle">
                                 <i class="bi bi-pencil"></i>

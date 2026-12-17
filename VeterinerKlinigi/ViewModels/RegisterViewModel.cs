@@ -9,17 +9,17 @@ namespace VeterinerKlinigi.ViewModels
         public string AdSoyad { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "E-posta adresi zorunludur.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi giriniz.")]
+        [EmailAddress(ErrorMessage = "GeÃ§erli bir e-posta adresi giriniz.")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Þifre zorunludur.")]
+        [Required(ErrorMessage = "Åžifre zorunludur.")]
         [DataType(DataType.Password)]
-        [MinLength(3, ErrorMessage = "Þifre en az 3 karakter olmalýdýr.")]
+        [MinLength(3, ErrorMessage = "Åžifre en az 3 karakter olmalÄ±dÄ±r.")]
         public string Password { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Þifre tekrarý zorunludur.")]
+        [Required(ErrorMessage = "Åžifre tekrarÄ± zorunludur.")]
         [DataType(DataType.Password)]
-        [Compare("Password", ErrorMessage = "Þifreler eþleþmiyor.")]
+        [Compare("Password", ErrorMessage = "Åžifreler eÅŸleÅŸmiyor.")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

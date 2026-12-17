@@ -22,11 +22,11 @@ namespace VeterinerKlinigi.Data
         {
             base.OnModelCreating(builder);
 
-            // Çoka-çok ara tablo için birleşik birincil anahtar (Composite Key)
+            // Ã‡oka-Ã§ok ara tablo iÃ§in birleÅŸik birincil anahtar (Composite Key)
             builder.Entity<VeterinerHizmet>()
                 .HasKey(vh => new { vh.VeterinerId, vh.HizmetId });
 
-            // SQL Server'da çoklu silme çakışmasını (Multiple Cascade Paths) önleme
+            // SQL Server'da Ã§oklu silme Ã§akÄ±ÅŸmasÄ±nÄ± (Multiple Cascade Paths) Ã¶nleme
             builder.Entity<Randevu>()
                 .HasOne(r => r.EvcilHayvan)
                 .WithMany(h => h.Randevular)

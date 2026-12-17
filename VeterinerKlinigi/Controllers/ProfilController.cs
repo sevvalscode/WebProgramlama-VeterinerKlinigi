@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.Services;
 using VeterinerKlinigi.ViewModels;
@@ -49,7 +50,7 @@ namespace VeterinerKlinigi.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            bool veterinerMi = User.IsInRole("Veteriner");
+            bool veterinerMi = User.IsInRole(KlinikSabitleri.RolVeteriner);
             Veteriner? vet = null;
 
             if (veterinerMi)
@@ -135,7 +136,7 @@ namespace VeterinerKlinigi.Controllers
 
         private async Task<ProfilViewModel> ModelHazirlaAsync(ApplicationUser user)
         {
-            bool veterinerMi = User.IsInRole("Veteriner");
+            bool veterinerMi = User.IsInRole(KlinikSabitleri.RolVeteriner);
             Veteriner? vet = null;
 
             if (veterinerMi)
@@ -171,15 +172,17 @@ namespace VeterinerKlinigi.Controllers
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Challenge();
 
-            TempData["McpToken"] = _mcpTokenService.TokenOlustur(user.Id, TimeSpan.FromHours(24));
+            TempData["McpToken"] = _mcpTokenService.TokenOlustur(
+                user.Id,
+                TimeSpan.FromHours(VeterinerKlinigi.Constants.KlinikSabitleri.McpTokenGecerlilikSaat));
             TempData["Basari"] = "24 saat geçerli kişisel MCP erişim anahtarınız oluşturuldu.";
             return RedirectToAction(nameof(Index));
         }
 
         private string RolEtiketiGetir()
         {
-            if (User.IsInRole("Admin")) return "Klinik Yöneticisi (Admin)";
-            if (User.IsInRole("Veteriner")) return "Veteriner Hekim";
+            if (User.IsInRole(KlinikSabitleri.RolAdmin)) return "Klinik Yöneticisi (Admin)";
+            if (User.IsInRole(KlinikSabitleri.RolVeteriner)) return "Veteriner Hekim";
             return "Evcil Hayvan Sahibi";
         }
     }

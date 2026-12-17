@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace VeterinerKlinigi.ViewModels
 {
-    public class EvcilHayvanFormViewModel
+    public class EvcilHayvanFormViewModel : IValidatableObject
     {
         public int Id { get; set; }
 
@@ -39,5 +39,21 @@ namespace VeterinerKlinigi.ViewModels
 
         [Display(Name = "Mevcut fotoğrafı kaldır")]
         public bool FotografiKaldir { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (DogumTarihi.Date > DateTime.Today)
+            {
+                yield return new ValidationResult(
+                    "Doğum tarihi bugünden ileri bir tarih olamaz.",
+                    new[] { nameof(DogumTarihi) });
+            }
+            else if (DogumTarihi.Date < DateTime.Today.AddYears(-40))
+            {
+                yield return new ValidationResult(
+                    "Lütfen geçerli bir doğum tarihi giriniz.",
+                    new[] { nameof(DogumTarihi) });
+            }
+        }
     }
 }

@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.ViewModels;
 
 namespace VeterinerKlinigi.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = KlinikSabitleri.RolAdmin)]
     public class HizmetController : Controller
     {
         private readonly AppDbContext _context;
@@ -26,19 +28,27 @@ namespace VeterinerKlinigi.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            return View(new HizmetFormViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Hizmet model)
+        public async Task<IActionResult> Create(HizmetFormViewModel model)
         {
             if (!ModelState.IsValid)
                 return View(model);
 
-            _context.Hizmetler.Add(model);
+            var hizmet = new Hizmet
+            {
+                Ad = model.Ad,
+                Aciklama = model.Aciklama,
+                SureDakika = model.SureDakika,
+                Ucret = model.Ucret
+            };
+
+            _context.Hizmetler.Add(hizmet);
             await _context.SaveChangesAsync();
-            TempData["Basari"] = "Yeni hizmet baþarýyla eklendi.";
+            TempData["Basari"] = "Yeni hizmet baÅŸarÄ±yla eklendi.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -49,12 +59,19 @@ namespace VeterinerKlinigi.Controllers
             if (hizmet == null)
                 return NotFound();
 
-            return View(hizmet);
+            return View(new HizmetFormViewModel
+            {
+                Id = hizmet.Id,
+                Ad = hizmet.Ad,
+                Aciklama = hizmet.Aciklama,
+                SureDakika = hizmet.SureDakika,
+                Ucret = hizmet.Ucret
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Hizmet model)
+        public async Task<IActionResult> Edit(int id, HizmetFormViewModel model)
         {
             if (id != model.Id)
                 return BadRequest();
@@ -72,7 +89,7 @@ namespace VeterinerKlinigi.Controllers
             hizmet.Ucret = model.Ucret;
 
             await _context.SaveChangesAsync();
-            TempData["Basari"] = "Hizmet bilgileri güncellendi.";
+            TempData["Basari"] = "Hizmet bilgileri gÃ¼ncellendi.";
             return RedirectToAction(nameof(Index));
         }
 

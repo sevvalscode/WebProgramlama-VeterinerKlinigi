@@ -1,0 +1,86 @@
+@model VeterinerKlinigi.Models.Klinik
+
+<!-- Kompakt Tam Genişlikte Mor & Kedili Footer -->
+<footer id="iletisim" class="mt-auto text-white position-relative overflow-hidden pv-footer">
+    <div aria-hidden="true" class="pv-footer-decor"></div>
+
+    <div class="container pt-3 pb-0 position-relative">
+        <div class="row align-items-end g-3">
+            <div class="col-lg-7 py-3 py-lg-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="pv-brand-badge bg-white pv-footer-logo-badge">
+                        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+                            <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" fill="#F28D52" />
+                            <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" fill="#F28D52" />
+                            <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" fill="#F28D52" />
+                            <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" fill="#F28D52" />
+                            <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" fill="#6667AB" />
+                        </svg>
+                    </span>
+                    <span class="fw-bold text-white">@Model.Ad</span>
+                </div>
+
+                <h2 class="fw-bold text-white mb-2 pv-footer-title">
+                    Dostunuz İçin Her Zaman Buradayız
+                </h2>
+
+                <p class="small mb-3 pv-footer-desc">
+                    Sorularınız veya rutin kontrolleriniz için kliniğimizi ziyaret edebilir, saniyeler içinde çevrimiçi randevu oluşturabilirsiniz.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 pv-footer-pill">
+                        <i class="bi bi-geo-alt-fill pv-footer-pill-icon"></i>
+                        @(string.IsNullOrWhiteSpace(Model.Adres) ? KlinikSabitleri.VarsayilanKlinikAdres : Model.Adres)
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 pv-footer-pill">
+                        <i class="bi bi-clock-fill pv-footer-pill-icon"></i>
+                        Hafta İçi @Model.AcilisSaati.ToString(@"hh\:mm") – @Model.KapanisSaati.ToString(@"hh\:mm")
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 pv-footer-pill">
+                        <i class="bi bi-telephone-fill pv-footer-pill-icon"></i>
+                        @(string.IsNullOrWhiteSpace(Model.Telefon) ? KlinikSabitleri.VarsayilanKlinikTelefon : Model.Telefon)
+                    </span>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        @if (User.IsInRole(KlinikSabitleri.RolVeteriner))
+                        {
+                            <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">HEKİM PANELİNE GİT</a>
+                        }
+                        else if (User.IsInRole(KlinikSabitleri.RolAdmin))
+                        {
+                            <a asp-controller="Klinik" asp-action="Index" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">YÖNETİM PANELİ</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">HEMEN RANDEVU AL</a>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "Randevu")" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">HEMEN RANDEVU AL</a>
+                    }
+                    <a asp-controller="Home" asp-action="Index" asp-fragment="ai-asistan" class="btn btn-sm rounded-pill px-4 py-2 fw-semibold text-white border border-white border-opacity-50">
+                        MCP Asistana Sor
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-flex align-items-end justify-content-center justify-content-lg-end">
+                <img src="~/images/footer-cat-phone.png"
+                     alt="Kulağına turuncu telefon ahizesi tutan mavi gözlü beyaz kedi"
+                     class="pv-footer-cat-img" />
+            </div>
+        </div>
+    </div>
+
+    <div class="pv-footer-bottom-bar">
+        <div class="container py-2 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pv-footer-bottom-text">
+            <span>© 2026 @Model.Ad. Tüm hakları saklıdır.</span>
+            <span>Serdivan / Sakarya</span>
+        </div>
+    </div>
+</footer>

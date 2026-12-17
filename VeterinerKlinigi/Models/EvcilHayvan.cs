@@ -6,11 +6,11 @@ namespace VeterinerKlinigi.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Evcil hayvan adý zorunludur.")]
+        [Required(ErrorMessage = "Evcil hayvan adÄ± zorunludur.")]
         [StringLength(50)]
         public string Ad { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Tür zorunludur (Kedi, Köpek vb.).")]
+        [Required(ErrorMessage = "TÃ¼r zorunludur (Kedi, KÃ¶pek vb.).")]
         [StringLength(50)]
         public string Tur { get; set; } = string.Empty;
 
@@ -23,7 +23,7 @@ namespace VeterinerKlinigi.Models
         public DateTime DogumTarihi { get; set; }
 
         [Required]
-        [Range(0.1, 200, ErrorMessage = "Geçerli bir kilo giriniz.")]
+        [Range(0.1, 200, ErrorMessage = "GeÃ§erli bir kilo giriniz.")]
         public double Kilo { get; set; }
 
         public string? FotografYolu { get; set; }

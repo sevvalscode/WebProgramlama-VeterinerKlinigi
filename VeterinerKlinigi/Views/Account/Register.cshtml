@@ -1,14 +1,14 @@
 @model VeterinerKlinigi.ViewModels.RegisterViewModel
 @{
-    ViewData["Title"] = "Kayıt Ol";
+    ViewData["Title"] = "KayÄ±t Ol";
 }
 
 <div class="row justify-content-center align-items-center my-4">
     <div class="col-12 col-sm-10 col-md-7 col-lg-5">
         <div class="vet-auth-card p-4 p-md-5">
             <div class="text-center mb-3">
-                <h4 class="mb-1">Aramıza Katılın</h4>
-                <p class="text-muted small mb-0">Evcil hayvanlarınızın randevu ve aşılarını kolayca takip edin</p>
+                <h4 class="mb-1">AramÄ±za KatÄ±lÄ±n</h4>
+                <p class="text-muted small mb-0">Evcil hayvanlarÄ±nÄ±zÄ±n randevu ve aÅŸÄ±larÄ±nÄ± kolayca takip edin</p>
                 <div class="paw-divider">
                     <svg width="20" height="20" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <ellipse cx="15" cy="25" rx="5.5" ry="7.5" transform="rotate(-20 15 25)" fill="#7B61FF" />
@@ -25,7 +25,7 @@
 
                 <div class="mb-3">
                     <label asp-for="AdSoyad" class="form-label fw-semibold small">Ad Soyad</label>
-                    <input asp-for="AdSoyad" class="form-control vet-input" placeholder="Adınız Soyadınız" />
+                    <input asp-for="AdSoyad" class="form-control vet-input" placeholder="AdÄ±nÄ±z SoyadÄ±nÄ±z" />
                     <span asp-validation-for="AdSoyad" class="text-danger small"></span>
                 </div>
 
@@ -36,23 +36,23 @@
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Password" class="form-label fw-semibold small">Şifre</label>
+                    <label asp-for="Password" class="form-label fw-semibold small">Åifre</label>
                     <input asp-for="Password" class="form-control vet-input" />
                     <span asp-validation-for="Password" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-4">
-                    <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Şifre Tekrar</label>
+                    <label asp-for="ConfirmPassword" class="form-label fw-semibold small">Åifre Tekrar</label>
                     <input asp-for="ConfirmPassword" class="form-control vet-input" />
                     <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                 </div>
 
-                <button type="submit" class="btn btn-vet-mint w-100 py-2">Hesap Oluştur</button>
+                <button type="submit" class="btn btn-vet-mint w-100 py-2">Hesap OluÅŸtur</button>
             </form>
 
             <div class="text-center mt-4 small">
-                <span class="text-muted">Zaten hesabınız var mı?</span>
-                <a asp-action="Login" class="auth-switch-link ms-1">Giriş Yapın &rarr;</a>
+                <span class="text-muted">Zaten hesabÄ±nÄ±z var mÄ±?</span>
+                <a asp-action="Login" class="auth-switch-link ms-1">GiriÅŸ YapÄ±n &rarr;</a>
             </div>
         </div>
     </div>

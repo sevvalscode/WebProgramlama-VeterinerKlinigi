@@ -1,28 +1,26 @@
-@model VeterinerKlinigi.Models.Klinik
+@model VeterinerKlinigi.ViewModels.KlinikFormViewModel
 @{
-    ViewData["Title"] = "Klinik Ayarlarý";
+    ViewData["Title"] = "Klinik AyarlarÄ±";
 }
 
 <div class="row justify-content-center my-3">
     <div class="col-12 col-lg-7">
         <div class="vet-card p-4 p-md-5">
             <div class="d-flex align-items-center gap-3 mb-4">
-                <div class="d-inline-flex align-items-center justify-content-center"
-                     style="width: 48px; height: 48px; border-radius: var(--radius-card-inner); background-color: var(--vet-blue-soft); color: #4A9BA8; font-size: 1.4rem;">
+                <div class="d-inline-flex align-items-center justify-content-center pv-hospital-icon">
                     <i class="bi bi-hospital"></i>
                 </div>
                 <div>
                     <h4 class="mb-0">Klinik Bilgileri</h4>
-                    <p class="text-muted small mb-0">Çalýþma saatleri ve iletiþim bilgilerini yönetin</p>
+                    <p class="text-muted small mb-0">Ã‡alÄ±ÅŸma saatleri ve iletiÅŸim bilgilerini yÃ¶netin</p>
                 </div>
             </div>
 
             @if (TempData["Basari"] != null)
             {
-            <div class="alert border-0 small py-2 px-3 mb-4"
-                 style="border-radius: var(--radius-card-inner); background-color: var(--vet-mint-soft); color: #1F4E38;">
-                <i class="bi bi-check-circle-fill me-1"></i> @TempData["Basari"]
-            </div>
+                <div class="alert border-0 small py-2 px-3 mb-4 pv-alert-success">
+                    <i class="bi bi-check-circle-fill me-1"></i> @TempData["Basari"]
+                </div>
             }
 
             <form asp-action="Index" method="post">
@@ -30,37 +28,37 @@
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
 
                 <div class="mb-3">
-                    <label asp-for="Ad" class="form-label fw-semibold small">Klinik Adý</label>
+                    <label asp-for="Ad" class="form-label fw-semibold small">Klinik AdÄ±</label>
                     <input asp-for="Ad" class="form-control vet-input" />
                     <span asp-validation-for="Ad" class="text-danger small"></span>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label asp-for="Telefon" class="form-label fw-semibold small">Telefon Numarasý</label>
+                        <label asp-for="Telefon" class="form-label fw-semibold small">Telefon NumarasÄ±</label>
                         <input asp-for="Telefon" class="form-control vet-input" placeholder="0 (264) 000 00 00" />
                         <span asp-validation-for="Telefon" class="text-danger small"></span>
                     </div>
                     <div class="col-6 col-md-3">
-                        <label asp-for="AcilisSaati" class="form-label fw-semibold small">Açýlýþ Saati</label>
+                        <label asp-for="AcilisSaati" class="form-label fw-semibold small">AÃ§Ä±lÄ±ÅŸ Saati</label>
                         <input asp-for="AcilisSaati" type="time" class="form-control vet-input" />
                         <span asp-validation-for="AcilisSaati" class="text-danger small"></span>
                     </div>
                     <div class="col-6 col-md-3">
-                        <label asp-for="KapanisSaati" class="form-label fw-semibold small">Kapanýþ Saati</label>
+                        <label asp-for="KapanisSaati" class="form-label fw-semibold small">KapanÄ±ÅŸ Saati</label>
                         <input asp-for="KapanisSaati" type="time" class="form-control vet-input" />
                         <span asp-validation-for="KapanisSaati" class="text-danger small"></span>
                     </div>
                 </div>
 
                 <div class="mb-4">
-                    <label asp-for="Adres" class="form-label fw-semibold small">Açýk Adres</label>
+                    <label asp-for="Adres" class="form-label fw-semibold small">AÃ§Ä±k Adres</label>
                     <textarea asp-for="Adres" rows="3" class="form-control vet-input"></textarea>
                     <span asp-validation-for="Adres" class="text-danger small"></span>
                 </div>
 
                 <button type="submit" class="btn btn-vet-blue px-4">
-                    <i class="bi bi-save me-1"></i> Deðiþiklikleri Kaydet
+                    <i class="bi bi-save me-1"></i> DeÄŸiÅŸiklikleri Kaydet
                 </button>
             </form>
         </div>
@@ -70,4 +68,3 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-    

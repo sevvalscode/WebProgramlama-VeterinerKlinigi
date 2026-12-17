@@ -1,6 +1,6 @@
 @model VeterinerKlinigi.ViewModels.LoginViewModel
 @{
-    ViewData["Title"] = "Giriş Yap";
+    ViewData["Title"] = "GiriÅŸ Yap";
     var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
@@ -8,8 +8,8 @@
     <div class="col-12 col-sm-10 col-md-7 col-lg-5">
         <div class="vet-auth-card p-4 p-md-5">
             <div class="text-center mb-3">
-                <h4 class="mb-1">Tekrar Hoş Geldiniz</h4>
-                <p class="text-muted small mb-0">Minik dostlarımızın sağlığı için giriş yapın</p>
+                <h4 class="mb-1">Tekrar HoÅŸ Geldiniz</h4>
+                <p class="text-muted small mb-0">Minik dostlarÄ±mÄ±zÄ±n saÄŸlÄ±ÄŸÄ± iÃ§in giriÅŸ yapÄ±n</p>
                 <div class="paw-divider">
                     <svg width="20" height="20" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <ellipse cx="15" cy="25" rx="5.5" ry="7.5" transform="rotate(-20 15 25)" fill="#7B61FF" />
@@ -32,22 +32,22 @@
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Password" class="form-label fw-semibold small">Şifre</label>
-                    <input asp-for="Password" class="form-control vet-input" placeholder="••••••" />
+                    <label asp-for="Password" class="form-label fw-semibold small">Åifre</label>
+                    <input asp-for="Password" class="form-control vet-input" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢" />
                     <span asp-validation-for="Password" class="text-danger small"></span>
                 </div>
 
                 <div class="form-check mb-4">
                     <input asp-for="RememberMe" class="form-check-input" />
-                    <label asp-for="RememberMe" class="form-check-label small text-muted">Beni Hatırla</label>
+                    <label asp-for="RememberMe" class="form-check-label small text-muted">Beni HatÄ±rla</label>
                 </div>
 
-                <button type="submit" class="btn btn-vet-blue w-100 py-2">Giriş Yap</button>
+                <button type="submit" class="btn btn-vet-blue w-100 py-2">GiriÅŸ Yap</button>
             </form>
 
             <div class="text-center mt-4 small">
-                <span class="text-muted">Henüz hesabınız yok mu?</span>
-                <a asp-action="Register" class="auth-switch-link ms-1">Hemen Kayıt Olun &rarr;</a>
+                <span class="text-muted">HenÃ¼z hesabÄ±nÄ±z yok mu?</span>
+                <a asp-action="Register" class="auth-switch-link ms-1">Hemen KayÄ±t Olun &rarr;</a>
             </div>
         </div>
     </div>

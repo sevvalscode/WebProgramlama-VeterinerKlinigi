@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.DTOs;
 
 namespace VeterinerKlinigi.Services
@@ -13,7 +12,6 @@ namespace VeterinerKlinigi.Services
 
     public class McpSunucuServisi : IMcpSunucuServisi
     {
-        private readonly AppDbContext _context;
         private readonly IKlinikServisi _klinikServisi;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
@@ -22,9 +20,8 @@ namespace VeterinerKlinigi.Services
             WriteIndented = false
         };
 
-        public McpSunucuServisi(AppDbContext context, IKlinikServisi klinikServisi)
+        public McpSunucuServisi(IKlinikServisi klinikServisi)
         {
-            _context = context;
             _klinikServisi = klinikServisi;
         }
 
@@ -208,18 +205,7 @@ namespace VeterinerKlinigi.Services
 
         private async Task<McpToolCallResult> CalistirHizmetleriListeleAsync()
         {
-            var hizmetler = await _context.Hizmetler
-                .AsNoTracking()
-                .OrderBy(h => h.Ad)
-                .Select(h => new HizmetDto
-                {
-                    Id = h.Id,
-                    Ad = h.Ad,
-                    SureDakika = h.SureDakika,
-                    Ucret = h.Ucret
-                })
-                .ToListAsync();
-
+            var hizmetler = await _klinikServisi.GetHizmetlerAsync();
             return AracBasariSonucu("Klinik hizmet listesi", hizmetler);
         }
 
@@ -228,8 +214,8 @@ namespace VeterinerKlinigi.Services
             string? belirtiler = StringArgAl(args, "belirtiler");
             string? tarihStr = StringArgAl(args, "tarih");
 
-            if (string.IsNullOrWhiteSpace(belirtiler) || belirtiler.Length > 300)
-                return AracHataSonucu("Belirtiler parametresi 1 ile 300 karakter arasında olmalıdır.");
+            if (string.IsNullOrWhiteSpace(belirtiler) || belirtiler.Length > KlinikSabitleri.BelirtiMaxKarakter)
+                return AracHataSonucu($"Belirtiler parametresi 1 ile {KlinikSabitleri.BelirtiMaxKarakter} karakter arasında olmalıdır.");
 
             if (!DateTime.TryParseExact(tarihStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var tarih))
                 return AracHataSonucu("Tarih parametresi 'YYYY-AA-GG' formatında olmalıdır (ör. 2026-12-14).");
@@ -246,20 +232,7 @@ namespace VeterinerKlinigi.Services
             if (string.IsNullOrWhiteSpace(userId))
                 return AracHataSonucu("Yetkilendirme gerekli: Bu aracı kullanmak için geçerli bir X-Mcp-Token başlığı gönderilmelidir.");
 
-            var dostlar = await _context.EvcilHayvanlar
-                .AsNoTracking()
-                .Where(h => h.SahipId == userId)
-                .OrderBy(h => h.Ad)
-                .Select(h => new EvcilHayvanDto
-                {
-                    Id = h.Id,
-                    Ad = h.Ad,
-                    Tur = h.Tur,
-                    Irk = h.Irk,
-                    Kilo = h.Kilo
-                })
-                .ToListAsync();
-
+            var dostlar = await _klinikServisi.GetKullanicininHayvanlariAsync(userId);
             return AracBasariSonucu("Kullanıcıya ait evcil hayvan kayıtları", dostlar);
         }
 
@@ -269,8 +242,8 @@ namespace VeterinerKlinigi.Services
                 return AracHataSonucu("Yetkilendirme gerekli: Bu aracı kullanmak için geçerli bir X-Mcp-Token başlığı gönderilmelidir.");
 
             string? hayvanAdi = StringArgAl(args, "hayvanAdi");
-            if (!string.IsNullOrWhiteSpace(hayvanAdi) && hayvanAdi.Length > 50)
-                return AracHataSonucu("hayvanAdi filtresi en fazla 50 karakter olabilir.");
+            if (!string.IsNullOrWhiteSpace(hayvanAdi) && hayvanAdi.Length > KlinikSabitleri.HayvanAdiMaxKarakter)
+                return AracHataSonucu($"hayvanAdi filtresi en fazla {KlinikSabitleri.HayvanAdiMaxKarakter} karakter olabilir.");
 
             var takvim = await _klinikServisi.GetAsiTakvimiAsync(userId, hayvanAdi, tumKayitlar: false);
             return AracBasariSonucu("Kullanıcıya ait aşı takvimi", takvim);
@@ -281,27 +254,7 @@ namespace VeterinerKlinigi.Services
             if (string.IsNullOrWhiteSpace(userId))
                 return AracHataSonucu("Yetkilendirme gerekli: Bu aracı kullanmak için geçerli bir X-Mcp-Token başlığı gönderilmelidir.");
 
-            var randevular = await _context.Randevular
-                .AsNoTracking()
-                .Include(r => r.EvcilHayvan)
-                .Include(r => r.Hizmet)
-                .Include(r => r.Veteriner)
-                    .ThenInclude(v => v!.User)
-                .Where(r => r.EvcilHayvan != null && r.EvcilHayvan.SahipId == userId)
-                .OrderByDescending(r => r.BaslangicZamani)
-                .Select(r => new RandevuDto
-                {
-                    Id = r.Id,
-                    EvcilHayvanAdi = r.EvcilHayvan != null ? r.EvcilHayvan.Ad : "-",
-                    HizmetAdi = r.Hizmet != null ? r.Hizmet.Ad : "-",
-                    VeterinerAdi = r.Veteriner != null && r.Veteriner.User != null ? "Dr. " + r.Veteriner.User.AdSoyad : "-",
-                    BaslangicZamani = r.BaslangicZamani,
-                    BitisZamani = r.BitisZamani,
-                    Ucret = r.Ucret,
-                    Durum = r.Durum.ToString()
-                })
-                .ToListAsync();
-
+            var randevular = await _klinikServisi.GetKullanicininRandevulariAsync(userId);
             return AracBasariSonucu("Kullanıcıya ait randevular", randevular);
         }
 

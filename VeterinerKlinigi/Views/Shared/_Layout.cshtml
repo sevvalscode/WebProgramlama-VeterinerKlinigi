@@ -1,6 +1,3 @@
-@{
-    var klinik = ViewBag.Klinik as VeterinerKlinigi.Models.Klinik;
-}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -13,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header class="pv-navbar sticky-top bg-white border-bottom">
@@ -23,56 +21,16 @@
         bool hekimMenuAktif = curCtrl is "VeterinerPanel" or "EvcilHayvan" or "AsiKaydi";
         bool adminMenuAktif = curCtrl is "VeterinerPanel" or "EvcilHayvan" or "AsiKaydi" or "Klinik" or "Hizmet" or "Veteriner";
     }
-    <style>
-        .pv-nav-link { font-weight: 500; color: var(--foreground); transition: color .18s ease; }
-        .pv-nav-link:hover, .pv-nav-active { color: var(--primary) !important; font-weight: 700; }
-        .pv-role-dropdown-btn {
-            border: 1.5px solid rgba(102, 103, 171, 0.28);
-            background-color: rgba(102, 103, 171, 0.06);
-            color: var(--primary);
-            font-weight: 600;
-            border-radius: 999px;
-            transition: all .18s ease;
-        }
-        .pv-role-dropdown-btn:hover, .pv-role-dropdown-btn.is-active {
-            background-color: rgba(102, 103, 171, 0.14);
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-        .pv-dropdown-menu {
-            min-width: 215px;
-            padding: 0.45rem;
-            border: 1px solid var(--border);
-            border-radius: 1rem;
-            box-shadow: 0 14px 32px rgba(24, 24, 48, 0.10);
-        }
-        .pv-dropdown-menu .dropdown-item {
-            border-radius: 0.65rem;
-            padding: 0.5rem 0.75rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.55rem;
-        }
-        .pv-dropdown-menu .dropdown-item.active,
-        .pv-dropdown-menu .dropdown-item:active {
-            background-color: rgba(102, 103, 171, 0.12);
-            color: var(--primary);
-            font-weight: 700;
-        }
-    </style>
 
     <nav class="navbar navbar-expand-lg py-2">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-4 text-white"
-                      style="width: 40px; height: 40px; background-color: var(--primary);">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-4 text-white pv-brand-mark">
                     <i class="bi bi-heart-pulse-fill fs-5"></i>
                 </span>
                 <div class="lh-sm">
-                    <div class="fw-bold fs-5" style="color: var(--foreground);">Pati<span style="color: var(--primary);">Vet</span></div>
-                    <div class="text-muted" style="font-size: 0.72rem;">Serdivan / Sakarya</div>
+                    <div class="fw-bold fs-5 pv-text-foreground">Pati<span class="pv-text-primary">Vet</span></div>
+                    <div class="text-muted pv-brand-subtitle">Serdivan / Sakarya</div>
                 </div>
             </a>
 
@@ -106,7 +64,7 @@
                 <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 pt-2 pt-lg-0">
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
-                        if (User.IsInRole("Admin"))
+                        if (User.IsInRole(KlinikSabitleri.RolAdmin))
                         {
                             <div class="dropdown">
                                 <button class="btn btn-sm px-3 py-1.5 dropdown-toggle pv-role-dropdown-btn w-100 text-nowrap @(adminMenuAktif ? "is-active" : "")"
@@ -116,33 +74,33 @@
                                 <ul class="dropdown-menu dropdown-menu-end pv-dropdown-menu mt-2">
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "VeterinerPanel" ? "active" : "")" asp-controller="VeterinerPanel" asp-action="Index">
-                                            <i class="bi bi-calendar2-week" style="color: var(--primary);"></i>Tüm Randevular
+                                            <i class="bi bi-calendar2-week pv-text-primary"></i>Tüm Randevular
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "EvcilHayvan" ? "active" : "")" asp-controller="EvcilHayvan" asp-action="Index">
-                                            <i class="bi bi-clipboard2-pulse" style="color: var(--primary);"></i>Hasta Kayıtları
+                                            <i class="bi bi-clipboard2-pulse pv-text-primary"></i>Hasta Kayıtları
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "AsiKaydi" ? "active" : "")" asp-controller="AsiKaydi" asp-action="Index">
-                                            <i class="bi bi-shield-plus" style="color: var(--primary);"></i>Aşı Takvimi
+                                            <i class="bi bi-shield-plus pv-text-primary"></i>Aşı Takvimi
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider my-1" /></li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "Klinik" ? "active" : "")" asp-controller="Klinik" asp-action="Index">
-                                            <i class="bi bi-hospital" style="color: var(--primary);"></i>Klinik Bilgileri
+                                            <i class="bi bi-hospital pv-text-primary"></i>Klinik Bilgileri
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "Hizmet" ? "active" : "")" asp-controller="Hizmet" asp-action="Index">
-                                            <i class="bi bi-list-check" style="color: var(--primary);"></i>Hizmetler
+                                            <i class="bi bi-list-check pv-text-primary"></i>Hizmetler
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "Veteriner" ? "active" : "")" asp-controller="Veteriner" asp-action="Index">
-                                            <i class="bi bi-person-badge" style="color: var(--primary);"></i>Veteriner Hekimler
+                                            <i class="bi bi-person-badge pv-text-primary"></i>Veteriner Hekimler
                                         </a>
                                     </li>
                                 </ul>
@@ -152,7 +110,7 @@
                                 <i class="bi bi-plus-lg me-1"></i>Randevu Oluştur
                             </a>
                         }
-                        else if (User.IsInRole("Veteriner"))
+                        else if (User.IsInRole(KlinikSabitleri.RolVeteriner))
                         {
                             <div class="dropdown">
                                 <button class="btn btn-sm px-3 py-1.5 dropdown-toggle pv-role-dropdown-btn w-100 text-nowrap @(hekimMenuAktif ? "is-active" : "")"
@@ -162,22 +120,22 @@
                                 <ul class="dropdown-menu dropdown-menu-end pv-dropdown-menu mt-2">
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "VeterinerPanel" ? "active" : "")" asp-controller="VeterinerPanel" asp-action="Index">
-                                            <i class="bi bi-calendar2-check" style="color: var(--primary);"></i>Randevu Takvimi
+                                            <i class="bi bi-calendar2-check pv-text-primary"></i>Randevu Takvimi
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "EvcilHayvan" ? "active" : "")" asp-controller="EvcilHayvan" asp-action="Index">
-                                            <i class="bi bi-heart-pulse" style="color: var(--primary);"></i>Hasta Kayıtları
+                                            <i class="bi bi-heart-pulse pv-text-primary"></i>Hasta Kayıtları
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "AsiKaydi" ? "active" : "")" asp-controller="AsiKaydi" asp-action="Index">
-                                            <i class="bi bi-shield-plus" style="color: var(--primary);"></i>Aşı Takvimi
+                                            <i class="bi bi-shield-plus pv-text-primary"></i>Aşı Takvimi
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "Profil" ? "active" : "")" asp-controller="Profil" asp-action="Index">
-                                            <i class="bi bi-clock-history" style="color: var(--primary);"></i>Çalışma Saatlerim
+                                            <i class="bi bi-clock-history pv-text-primary"></i>Çalışma Saatlerim
                                         </a>
                                     </li>
                                 </ul>
@@ -193,17 +151,17 @@
                                 <ul class="dropdown-menu dropdown-menu-end pv-dropdown-menu mt-2">
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "EvcilHayvan" ? "active" : "")" asp-controller="EvcilHayvan" asp-action="Index">
-                                            <i class="bi bi-hearts" style="color: var(--primary);"></i>Dostlarım
+                                            <i class="bi bi-hearts pv-text-primary"></i>Dostlarım
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "AsiKaydi" ? "active" : "")" asp-controller="AsiKaydi" asp-action="Index">
-                                            <i class="bi bi-shield-plus" style="color: var(--primary);"></i>Aşı Takvimi
+                                            <i class="bi bi-shield-plus pv-text-primary"></i>Aşı Takvimi
                                         </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item @(curCtrl == "Randevu" && curAct == "Index" ? "active" : "")" asp-controller="Randevu" asp-action="Index">
-                                            <i class="bi bi-calendar-event" style="color: var(--primary);"></i>Randevularım
+                                            <i class="bi bi-calendar-event pv-text-primary"></i>Randevularım
                                         </a>
                                     </li>
                                 </ul>
@@ -223,7 +181,7 @@
                             <ul class="dropdown-menu dropdown-menu-end pv-dropdown-menu mt-2">
                                 <li>
                                     <a class="dropdown-item @(curCtrl == "Profil" ? "active" : "")" asp-controller="Profil" asp-action="Index">
-                                        <i class="bi bi-person-vcard" style="color: var(--primary);"></i>Hesap Bilgilerim
+                                        <i class="bi bi-person-vcard pv-text-primary"></i>Hesap Bilgilerim
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider my-1" /></li>
@@ -265,95 +223,7 @@
         </div>
     }
 
-    <!-- Kompakt Tam Genişlikte Mor & Kedili Footer -->
-    <footer id="iletisim" class="mt-auto text-white position-relative overflow-hidden"
-            style="width: 100%; background: linear-gradient(135deg, #6868AC 0%, #7871C4 100%);">
-        <div aria-hidden="true" style="position: absolute; top: -70px; left: -50px; width: 220px; height: 220px; border-radius: 999px; background: rgba(255,255,255,0.06); pointer-events: none;"></div>
-
-        <div class="container pt-3 pb-0 position-relative">
-            <div class="row align-items-end g-3">
-                <div class="col-lg-7 py-3 py-lg-4">
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="pv-brand-badge bg-white" style="width: 34px; height: 34px; border-radius: 10px;">
-                            <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
-                                <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" fill="#F28D52" />
-                                <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" fill="#F28D52" />
-                                <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" fill="#F28D52" />
-                                <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" fill="#F28D52" />
-                                <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" fill="#6667AB" />
-                            </svg>
-                        </span>
-                        <span class="fw-bold text-white">@(klinik?.Ad ?? "PatiVet Veteriner Kliniği")</span>
-                    </div>
-
-                    <h2 class="fw-bold text-white mb-2" style="font-size: clamp(1.55rem, 2.7vw, 2.1rem); line-height: 1.15;">
-                        Dostunuz İçin Her Zaman Buradayız
-                    </h2>
-
-                    <p class="small mb-3" style="color: rgba(255,255,255,0.9); max-width: 520px; line-height: 1.55;">
-                        Sorularınız veya rutin kontrolleriniz için kliniğimizi ziyaret edebilir, saniyeler içinde çevrimiçi randevu oluşturabilirsiniz.
-                    </p>
-
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1"
-                              style="background: rgba(255,255,255,0.16); color: #FFFFFF; font-size: 0.78rem;">
-                            <i class="bi bi-geo-alt-fill" style="color: #F28D52;"></i>
-                            @(string.IsNullOrWhiteSpace(klinik?.Adres) ? "Serdivan / Sakarya" : klinik.Adres)
-                        </span>
-                        <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1"
-                              style="background: rgba(255,255,255,0.16); color: #FFFFFF; font-size: 0.78rem;">
-                            <i class="bi bi-clock-fill" style="color: #F28D52;"></i>
-                            Hafta İçi 09:00 – 18:00
-                        </span>
-                        <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1"
-                              style="background: rgba(255,255,255,0.16); color: #FFFFFF; font-size: 0.78rem;">
-                            <i class="bi bi-telephone-fill" style="color: #F28D52;"></i>
-                            @(string.IsNullOrWhiteSpace(klinik?.Telefon) ? "0 (264) 555 01 23" : klinik.Telefon)
-                        </span>
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        @if (User.Identity != null && User.Identity.IsAuthenticated)
-                        {
-                            @if (User.IsInRole("Veteriner"))
-                            {
-                                <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">HEKİM PANELİNE GİT</a>
-                            }
-                            else if (User.IsInRole("Admin"))
-                            {
-                                <a asp-controller="Klinik" asp-action="Index" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">YÖNETİM PANELİ</a>
-                            }
-                            else
-                            {
-                                <a asp-controller="Randevu" asp-action="Create" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">HEMEN RANDEVU AL</a>
-                            }
-                        }
-                        else
-                        {
-                            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "Randevu")" class="btn btn-vet-primary btn-sm px-4 py-2 text-uppercase">HEMEN RANDEVU AL</a>
-                        }
-                        <a asp-controller="Home" asp-action="Index" asp-fragment="ai-asistan" class="btn btn-sm rounded-pill px-4 py-2 fw-semibold text-white border border-white border-opacity-50">
-                            MCP Asistana Sor
-                        </a>
-                    </div>
-                </div>
-
-                <div class="col-lg-5 d-flex align-items-end justify-content-center justify-content-lg-end">
-                    <img src="~/images/footer-cat-phone.png"
-                         alt="Kulağına turuncu telefon ahizesi tutan mavi gözlü beyaz kedi"
-                         style="width: 100%; max-width: 430px; max-height: 325px; height: auto; object-fit: contain; object-position: bottom right; display: block; margin-top: -26px; margin-bottom: -1px; background: transparent; border: none; box-shadow: none;" />
-                </div>
-            </div>
-        </div>
-
-        <div style="border-top: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.06);">
-            <div class="container py-2 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2"
-                 style="color: rgba(255,255,255,0.82); font-size: 0.78rem;">
-                <span>© 2026 @(klinik?.Ad ?? "PatiVet Veteriner Kliniği"). Tüm hakları saklıdır.</span>
-                <span>Serdivan / Sakarya</span>
-            </div>
-        </div>
-    </footer>
+    @await Component.InvokeAsync("KlinikFooter")
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

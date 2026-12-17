@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Helpers;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.ViewModels;
 
@@ -20,7 +22,7 @@ namespace VeterinerKlinigi.Controllers
         }
 
         private string GetCurrentUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-        private bool IsStaff() => User.IsInRole("Admin") || User.IsInRole("Veteriner");
+        private bool IsStaff() => User.IsInRole(KlinikSabitleri.RolAdmin) || User.IsInRole(KlinikSabitleri.RolVeteriner);
 
         // GET: /AsiKaydi?evcilHayvanId=...&durum=...
         public async Task<IActionResult> Index(int? evcilHayvanId, string? durum)
@@ -50,14 +52,7 @@ namespace VeterinerKlinigi.Controllers
                 ViewBag.SeciliHayvanAd = hayvan.Ad;
             }
 
-            sorgu = durum switch
-            {
-                "gecikmis" => sorgu.Where(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date < bugun),
-                "yaklasan" => sorgu.Where(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date >= bugun && a.SonrakiDozTarihi.Value.Date <= bugun.AddDays(30)),
-                "planli" => sorgu.Where(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date > bugun.AddDays(30)),
-                "tamamlandi" => sorgu.Where(a => !a.SonrakiDozTarihi.HasValue),
-                _ => sorgu
-            };
+            sorgu = AsiKurallari.DurumFiltrele(sorgu, durum, bugun);
 
             ViewBag.SeciliDurum = durum;
 
@@ -105,8 +100,6 @@ namespace VeterinerKlinigi.Controllers
             {
                 return Forbid();
             }
-
-            TarihKurallariniDogrula(model);
 
             if (!ModelState.IsValid)
             {
@@ -183,8 +176,6 @@ namespace VeterinerKlinigi.Controllers
                 return Forbid();
             }
 
-            TarihKurallariniDogrula(model);
-
             if (!ModelState.IsValid)
             {
                 await HayvanListesiniYukleAsync(model.EvcilHayvanId);
@@ -222,19 +213,6 @@ namespace VeterinerKlinigi.Controllers
 
             TempData["Basari"] = "Aşı kaydı silindi.";
             return RedirectToAction(nameof(Index), new { evcilHayvanId = hayvanId });
-        }
-
-        private void TarihKurallariniDogrula(AsiKaydiFormViewModel model)
-        {
-            if (model.YapildigiTarih.Date > DateTime.Today.AddDays(1))
-            {
-                ModelState.AddModelError("YapildigiTarih", "Yapıldığı tarih gelecekte olamaz.");
-            }
-
-            if (model.SonrakiDozTarihi.HasValue && model.SonrakiDozTarihi.Value.Date < model.YapildigiTarih.Date)
-            {
-                ModelState.AddModelError("SonrakiDozTarihi", "Sonraki doz tarihi, aşının yapıldığı tarihten önce olamaz.");
-            }
         }
 
         private async Task HayvanListesiniYukleAsync(int? seciliId = null)

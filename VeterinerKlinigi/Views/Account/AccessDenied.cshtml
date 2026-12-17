@@ -1,17 +1,16 @@
 @{
-    ViewData["Title"] = "Erişim Reddedildi";
+    ViewData["Title"] = "EriÅŸim Reddedildi";
 }
 
 <div class="row justify-content-center my-5">
     <div class="col-md-6">
-        <div class="vet-card p-4 p-md-5 text-center" style="border-color: var(--vet-peach);">
-            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-                 style="width: 64px; height: 64px; background-color: var(--vet-peach-soft); color: #C85A48; font-size: 1.8rem;">
+        <div class="vet-card p-4 p-md-5 text-center pv-card-peach-border">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 pv-denied-icon">
                 <i class="bi bi-shield-lock"></i>
             </div>
-            <h4>Bu Alana Erişim Yetkiniz Yok</h4>
-            <p class="text-muted">Görüntülemeye çalıştığınız sayfa yalnızca yetkili klinik personeline açıktır.</p>
-            <a asp-controller="Home" asp-action="Index" class="btn btn-vet-blue mt-2">Ana Sayfaya Dön</a>
+            <h4>Bu Alana EriÅŸim Yetkiniz Yok</h4>
+            <p class="text-muted">GÃ¶rÃ¼ntÃ¼lemeye Ã§alÄ±ÅŸtÄ±ÄŸÄ±nÄ±z sayfa yalnÄ±zca yetkili klinik personeline aÃ§Ä±ktÄ±r.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-vet-blue mt-2">Ana Sayfaya DÃ¶n</a>
         </div>
     </div>
 </div>

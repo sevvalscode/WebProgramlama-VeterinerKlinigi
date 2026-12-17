@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Models;
 using VeterinerKlinigi.ViewModels;
 
@@ -43,7 +44,7 @@ namespace VeterinerKlinigi.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            ModelState.AddModelError(string.Empty, "E-posta veya �ifre hatal�.");
+            ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
             return View(model);
         }
 
@@ -71,8 +72,8 @@ namespace VeterinerKlinigi.Controllers
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
-                // Kay�t olan her yeni kullan�c� varsay�lan olarak Hayvan Sahibi ('Uye') rol� al�r
-                await _userManager.AddToRoleAsync(user, "Uye");
+                // Kayıt olan her yeni kullanıcı varsayılan olarak Hayvan Sahibi ('Uye') rolü alır
+                await _userManager.AddToRoleAsync(user, KlinikSabitleri.RolUye);
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 return RedirectToAction("Index", "Home");
             }

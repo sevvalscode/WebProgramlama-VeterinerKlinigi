@@ -10,7 +10,7 @@ namespace VeterinerKlinigi.Models
         public string UserId { get; set; } = string.Empty;
         public ApplicationUser? User { get; set; }
 
-        [Required(ErrorMessage = "Uzmanlýk alaný zorunludur.")]
+        [Required(ErrorMessage = "UzmanlÄ±k alanÄ± zorunludur.")]
         [StringLength(100)]
         public string UzmanlikAlani { get; set; } = string.Empty;
 

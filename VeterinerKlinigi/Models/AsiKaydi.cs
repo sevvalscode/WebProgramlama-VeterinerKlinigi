@@ -6,7 +6,7 @@ namespace VeterinerKlinigi.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Aþý adý zorunludur.")]
+        [Required(ErrorMessage = "AÅŸÄ± adÄ± zorunludur.")]
         [StringLength(100)]
         public string AsiAdi { get; set; } = string.Empty;
 

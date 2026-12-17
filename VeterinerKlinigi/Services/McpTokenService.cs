@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
+using VeterinerKlinigi.Constants;
 
 namespace VeterinerKlinigi.Services
 {
@@ -16,7 +17,7 @@ namespace VeterinerKlinigi.Services
         {
             // Amaç izolasyonu (Purpose String): Bu koruyucu yalnızca MCP token üretimi ve doğrulaması için geçerlidir
             _protector = dataProtectionProvider
-                .CreateProtector("PatiVet.Mcp.AuthToken.v1")
+                .CreateProtector(KlinikSabitleri.McpTokenPurpose)
                 .ToTimeLimitedDataProtector();
         }
 
@@ -26,7 +27,7 @@ namespace VeterinerKlinigi.Services
                 throw new ArgumentException("Kullanıcı kimliği boş olamaz.", nameof(userId));
 
             // Varsayılan olarak 24 saat geçerli, AES-256 + HMAC-SHA256 ile imzalanmış token üretir
-            var sure = gecerlilikSuresi ?? TimeSpan.FromHours(24);
+            var sure = gecerlilikSuresi ?? TimeSpan.FromHours(KlinikSabitleri.McpTokenGecerlilikSaat);
             return _protector.Protect(userId, sure);
         }
 

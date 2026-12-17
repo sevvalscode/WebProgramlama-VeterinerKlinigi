@@ -59,13 +59,13 @@
                     @if (!string.IsNullOrEmpty(Model.MevcutFotografYolu))
                     {
                         <div class="col-12">
-                            <div class="p-3 rounded-4 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3"
-                                 style="background-color: var(--surface);">
+                            <div class="p-3 rounded-4 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pv-bg-surface"
+                                >
                                 <div class="d-flex align-items-center gap-3">
                                     <img id="currentPetPhoto" src="@Model.MevcutFotografYolu" alt="@Model.Ad"
-                                         class="rounded-4 border" style="width: 96px; height: 96px; object-fit: cover;" />
+                                         class="rounded-4 border pv-photo-thumb" />
                                     <div class="small">
-                                        <div class="fw-semibold" style="color: var(--foreground);">Mevcut Profil Fotoğrafı</div>
+                                        <div class="fw-semibold pv-text-foreground">Mevcut Profil Fotoğrafı</div>
                                         <div class="text-muted">Yeni fotoğraf yüklerseniz eskisi otomatik silinir.</div>
                                     </div>
                                 </div>
@@ -89,13 +89,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.getElementById('petPhotoEditInput')?.addEventListener('change', function (e) {
-            const file = e.target.files?.[0];
-            const img = document.getElementById('currentPetPhoto');
-            if (file && img) {
-                img.src = URL.createObjectURL(file);
-            }
-        });
-    </script>
+    <script src="~/js/pet-photo.js" asp-append-version="true"></script>
 }

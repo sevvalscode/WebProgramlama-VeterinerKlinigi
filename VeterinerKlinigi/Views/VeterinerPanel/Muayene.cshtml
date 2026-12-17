@@ -19,7 +19,7 @@
         <div class="vet-card overflow-hidden">
             @if (!string.IsNullOrEmpty(hayvan?.FotografYolu))
             {
-                <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="w-100" style="height: 210px; object-fit: cover;" />
+                <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="w-100 pv-muayene-photo" />
             }
             <div class="p-4">
                 <h5 class="fw-bold mb-3">Hasta &amp; Randevu Bilgileri</h5>
@@ -61,13 +61,13 @@
                     <span asp-validation-for="MuayeneNotu" class="text-danger small"></span>
                 </div>
 
-                <div class="p-3 p-md-4 rounded-4 border mb-4" style="background-color: var(--surface);">
+                <div class="p-3 p-md-4 rounded-4 border mb-4 pv-bg-surface">
                     <div class="form-check">
                         <input asp-for="AsiEklendiMi" id="asiToggle" class="form-check-input" />
-                        <label asp-for="AsiEklendiMi" class="form-check-label fw-semibold" style="color: var(--foreground);"></label>
+                        <label asp-for="AsiEklendiMi" class="form-check-label fw-semibold pv-text-foreground"></label>
                     </div>
 
-                    <div id="asiFields" class="row g-3 mt-2" style="@(Model.AsiEklendiMi ? "" : "display:none;")">
+                    <div id="asiFields" class="row g-3 mt-2 @(Model.AsiEklendiMi ? "" : "d-none")">
                         <div class="col-md-7">
                             <label asp-for="YeniAsiAdi" class="form-label small fw-semibold"></label>
                             <input asp-for="YeniAsiAdi" class="form-control" placeholder="Örn: Karma Aşı, Kuduz Aşısı" />
@@ -94,9 +94,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
-        document.getElementById('asiToggle')?.addEventListener('change', function (e) {
-            document.getElementById('asiFields').style.display = e.target.checked ? 'flex' : 'none';
-        });
-    </script>
+    <script src="~/js/muayene.js" asp-append-version="true"></script>
 }

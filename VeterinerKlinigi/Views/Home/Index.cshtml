@@ -3,157 +3,23 @@
     ViewData["Title"] = "Ana Sayfa";
     ViewData["FullWidthHero"] = true;
     bool isAuth = User.Identity != null && User.Identity.IsAuthenticated;
+    var anaKlinik = ViewBag.Klinik as VeterinerKlinigi.Models.Klinik;
+    var acilisSaati = anaKlinik?.AcilisSaati ?? KlinikSabitleri.VarsayilanAcilisSaati;
+    var kapanisSaati = anaKlinik?.KapanisSaati ?? KlinikSabitleri.VarsayilanKapanisSaati;
 }
 
-<style>
-    /* Editoryal İllüstrasyon & Mikro Animasyon Stilleri */
-    @@keyframes pvFloatSlow {
-        0%, 100% { transform: translateY(0px) rotate(0deg); }
-        50% { transform: translateY(-6px) rotate(1.2deg); }
-    }
-    @@keyframes pvBreatheSoft {
-        0%, 100% { transform: scale(1) translateY(0px); }
-        50% { transform: scale(1.03) translateY(-3px); }
-    }
-    @@keyframes pvWiggleGentle {
-        0%, 100% { transform: rotate(0deg); }
-        25% { transform: rotate(-2.2deg); }
-        75% { transform: rotate(2.2deg); }
-    }
-    @@keyframes pvPulseGentle {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.035); }
-    }
-        30% { transform: translateY(-4px) rotate(-1deg); }
-        70% { transform: translateY(-2px) rotate(1deg); }
-    }
-
-    .pv-anim-float { animation: pvFloatSlow 4.2s ease-in-out infinite; }
-    .pv-anim-breathe { animation: pvBreatheSoft 3.4s ease-in-out infinite; }
-    .pv-anim-wiggle { animation: pvWiggleGentle 3s ease-in-out infinite; }
-    .pv-anim-pulse { animation: pvPulseGentle 3.2s ease-in-out infinite; }
-    
-
-    .pv-symptom-art {
-        width: 100%;
-        height: 128px;
-        border-radius: 16px;
-        background: #FFFFFF;
-        border: 1px solid rgba(31, 36, 48, 0.08);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.5rem;
-        margin-bottom: 1rem;
-        overflow: hidden;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .pv-symptom-art img {
-        max-width: 100%;
-        max-height: 112px;
-        object-fit: contain;
-    }
-    .pv-symptom-card:hover .pv-symptom-art {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 22px rgba(104, 104, 172, 0.16);
-    }
-
-    .pv-service-art {
-        width: 100%;
-        height: 148px;
-        border-radius: 16px;
-        background: #FAF9F6;
-        border: 1px solid rgba(104, 104, 172, 0.12);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1rem;
-        overflow: hidden;
-    }
-    .pv-service-art img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.35s ease;
-    }
-    .pv-service-card:hover .pv-service-art img {
-        transform: scale(1.04);
-    }
-
-    /* AI & MCP Papağan + Numaralı Very Peri Kartlar */
-    .pv-parrot-stage {
-        position: relative;
-        padding-bottom: 0.5rem;
-    }
-    .pv-parrot-photo-wrap {
-        position: relative;
-        max-width: 300px;
-        margin-left: auto;
-        border-radius: 28px;
-        overflow: hidden;
-        background: #FAF9F6;
-        border: 1px solid var(--border);
-        box-shadow: 0 18px 38px rgba(31, 36, 48, 0.08);
-    }
-    .pv-parrot-photo-wrap img {
-        width: 100%;
-        height: 300px;
-        object-fit: cover;
-        display: block;
-    }
-    .pv-mcp-step-stack {
-        position: relative;
-        z-index: 2;
-        margin-top: -2.3rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.85rem;
-    }
-    .pv-mcp-step-card {
-        position: relative;
-        overflow: hidden;
-        background: #6868AC;
-        color: #FFFFFF;
-        border-radius: 20px;
-        padding: 1.05rem 1.35rem;
-        box-shadow: 0 12px 26px rgba(104, 104, 172, 0.24);
-        transition: transform 0.22s ease;
-    }
-    .pv-mcp-step-card:hover {
-        transform: translateX(6px);
-    }
-    .pv-mcp-step-card.step-2 { margin-left: 1.25rem; }
-    .pv-mcp-step-card.step-3 { margin-left: 2.5rem; }
-    .pv-mcp-step-num {
-        position: absolute;
-        right: 1rem;
-        bottom: -0.65rem;
-        font-size: 3.4rem;
-        font-weight: 800;
-        line-height: 1;
-        color: rgba(255, 255, 255, 0.14);
-        pointer-events: none;
-        user-select: none;
-    }
-
-    @@media (max-width: 767.98px) {
-        .pv-mcp-step-card.step-2,
-        .pv-mcp-step-card.step-3 { margin-left: 0; }
-        .pv-parrot-photo-wrap { margin: 0 auto; }
-    }
-</style>
 
 <!-- 1. HERO BÖLÜMÜ -->
 <section id="top" class="pv-hero">
-    <div aria-hidden="true" class="position-absolute inset-0 overflow-hidden" style="inset: 0; pointer-events: none;">
-        <svg class="position-absolute" style="top: -55px; right: -45px; width: 250px; height: 250px; transform: rotate(24deg); opacity: 0.11;" viewBox="0 0 64 64" fill="#F28D52">
+    <div aria-hidden="true" class="position-absolute inset-0 overflow-hidden pv-hero-decor-wrap">
+        <svg class="position-absolute pv-hero-paw-top" viewBox="0 0 64 64" fill="#F28D52">
             <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" />
             <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" />
             <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" />
             <ellipse cx="48.5" cy="24" rx="5.5" ry="7.5" transform="rotate(18 48.5 24)" />
             <path d="M32 27C22.5 27 15 34.5 15 43.5C15 49.5 19.5 53 25 53C28 53 30 51.8 32 51.8C34 51.8 36 53 39 53C44.5 53 49 49.5 49 43.5C49 34.5 41.5 27 32 27Z" />
         </svg>
-        <svg class="position-absolute" style="bottom: -70px; left: -55px; width: 280px; height: 280px; transform: rotate(-18deg); opacity: 0.11;" viewBox="0 0 64 64" fill="#F28D52">
+        <svg class="position-absolute pv-hero-paw-bottom" viewBox="0 0 64 64" fill="#F28D52">
             <ellipse cx="16" cy="24" rx="5.5" ry="7.5" transform="rotate(-18 16 24)" />
             <ellipse cx="26.5" cy="15.5" rx="6" ry="8" transform="rotate(-6 26.5 15.5)" />
             <ellipse cx="38.5" cy="15.5" rx="6" ry="8" transform="rotate(6 38.5 15.5)" />
@@ -167,7 +33,7 @@
             <div class="col-lg-6 pt-5 pb-3 py-lg-5 my-lg-4">
                 <div class="pv-status-pill">
                     <span class="pv-pulse-dot"></span>
-                    Hafta İçi 09:00 – 18:00 • Randevuya Açık
+                    Hafta İçi @acilisSaati.ToString(@"hh\:mm") – @kapanisSaati.ToString(@"hh\:mm") • Randevuya Açık
                 </div>
 
                 <h1 class="pv-hero-title mt-4">
@@ -175,7 +41,7 @@
                     <span>bizim önceliğimiz</span>
                 </h1>
 
-                <p class="mt-4 fs-6 fs-sm-5" style="max-width: 460px; line-height: 1.68;">
+                <p class="mt-4 fs-6 fs-sm-5 pv-hero-lead">
                     Serdivan’da kedinizi, köpeğinizi ve tüm küçük dostlarınızı ailemizden biri gibi karşılıyoruz.
                     Sakin bir ortam, açık iletişim ve acele etmeyen bir muayene.
                 </p>
@@ -183,11 +49,11 @@
                 <div class="mt-4 pt-2 d-flex flex-wrap align-items-center gap-4">
                     @if (isAuth)
                     {
-                        @if (User.IsInRole("Veteriner"))
+                        @if (User.IsInRole(KlinikSabitleri.RolVeteriner))
                         {
                             <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-vet-primary text-uppercase">HEKİM PANELİNE GİT</a>
                         }
-                        else if (User.IsInRole("Admin"))
+                        else if (User.IsInRole(KlinikSabitleri.RolAdmin))
                         {
                             <a asp-controller="Klinik" asp-action="Index" class="btn btn-vet-primary text-uppercase">YÖNETİM PANELİ</a>
                         }
@@ -208,9 +74,9 @@
             </div>
 
             <div class="col-lg-6">
-                <div class="mx-auto" style="max-width: 540px;">
+                <div class="mx-auto pv-hero-pets-wrap">
                     <img src="~/images/hero-pets.webp"
-                         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='/images/hero-pets.jpg';}"
+                         onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='/images/hero-pets.webp';}"
                          alt="Yan yana duran, patilerini aşağı sarkıtmış bir golden yavrusu ve gri bir kedi"
                          class="pv-hero-pets-img" />
                 </div>
@@ -234,41 +100,41 @@
             </div>
 
             <div class="col-lg-7 ps-lg-5">
-                <p class="small fw-bold text-uppercase mb-2" style="color: var(--primary); letter-spacing: 0.1em;">
+                <p class="small fw-bold text-uppercase mb-2 pv-eyebrow-primary">
                     Klinik Felsefemiz
                 </p>
-                <h2 class="fw-bold mb-4" style="font-size: clamp(1.9rem, 3.5vw, 2.65rem); line-height: 1.15;">
-                    Bilimsel yaklaşım, <span style="color: var(--primary);">sevgi dolu dokunuş</span>
+                <h2 class="fw-bold mb-4 pv-section-title-philosophy">
+                    Bilimsel yaklaşım, <span class="pv-text-primary">sevgi dolu dokunuş</span>
                 </h2>
 
-                <p class="mb-3" style="line-height: 1.7;">
+                <p class="mb-3 pv-body-relaxed">
                     PatiVet’te her muayene dostunuzu dinleyerek başlar. Teşhisi kanıta dayalı yöntemlerle koyar,
                     tedavi seçeneklerini ve ücretleri uygulamaya geçmeden önce sizinle açıkça paylaşırız.
                 </p>
-                <p class="mb-4" style="line-height: 1.7;">
+                <p class="mb-4 pv-body-relaxed">
                     Gereksiz tetkik önermeyiz; neyi, neden yaptığımızı anlaşılır bir dille anlatırız.
                     Çünkü güven, iyileşmenin ilk adımıdır.
                 </p>
 
-                <div class="border-top border-bottom" style="border-color: var(--border) !important;">
-                    <div class="d-flex align-items-center gap-3 py-3 border-bottom" style="border-color: var(--border) !important;">
+                <div class="border-top border-bottom pv-border-soft">
+                    <div class="d-flex align-items-center gap-3 py-3 border-bottom pv-border-soft">
                         <span class="pv-feature-icon"><i class="bi bi-heart-pulse fs-5"></i></span>
                         <div>
-                            <div class="fw-bold" style="color: var(--foreground);">Uzman Veteriner Kadrosu</div>
+                            <div class="fw-bold pv-text-foreground">Uzman Veteriner Kadrosu</div>
                             <div class="small">Küçük hayvan, cerrahi ve dermatoloji</div>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center gap-3 py-3 border-bottom" style="border-color: var(--border) !important;">
+                    <div class="d-flex align-items-center gap-3 py-3 border-bottom pv-border-soft">
                         <span class="pv-feature-icon"><i class="bi bi-calendar2-check fs-5"></i></span>
                         <div>
-                            <div class="fw-bold" style="color: var(--foreground);">Çakışmasız Akıllı Randevu</div>
+                            <div class="fw-bold pv-text-foreground">Çakışmasız Akıllı Randevu</div>
                             <div class="small">Hizmet süresine göre otomatik saat planlama</div>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-3 py-3">
                         <span class="pv-feature-icon"><i class="bi bi-clipboard2-pulse fs-5"></i></span>
                         <div>
-                            <div class="fw-bold" style="color: var(--foreground);">Dijital Aşı &amp; Muayene Karnesi</div>
+                            <div class="fw-bold pv-text-foreground">Dijital Aşı &amp; Muayene Karnesi</div>
                             <div class="small">Tüm geçmiş tek panelde</div>
                         </div>
                     </div>
@@ -279,24 +145,24 @@
 </section>
 
 <!-- 3. ERKEN BELİRTİ REHBERİ (Özel İllüstrasyonlar & Mikro Animasyonlar) -->
-<section id="belirti-rehberi" class="pb-5" style="scroll-margin-top: 6rem;">
+<section id="belirti-rehberi" class="pb-5 pv-scroll-offset">
     <div class="container">
         <div class="pv-symptom-box">
-            <div aria-hidden="true" style="position: absolute; top: -110px; right: -80px; width: 340px; height: 340px; border-radius: 999px; background: rgba(255,255,255,0.06);"></div>
-            <div aria-hidden="true" style="position: absolute; top: -30px; right: 120px; width: 190px; height: 190px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12);"></div>
+            <div aria-hidden="true" class="pv-symptom-circle-lg"></div>
+            <div aria-hidden="true" class="pv-symptom-circle-sm"></div>
 
             <div class="position-relative">
                 <div class="row align-items-end justify-content-between g-3 mb-4">
                     <div class="col-lg-7">
-                        <p class="small fw-bold text-uppercase mb-2" style="color: rgba(255,255,255,0.72); letter-spacing: 0.1em;">
+                        <p class="small fw-bold text-uppercase mb-2 pv-text-white-72">
                             Erken Belirti Rehberi
                         </p>
-                        <h2 class="fw-bold text-white mb-0" style="font-size: clamp(1.85rem, 3.4vw, 2.5rem);">
+                        <h2 class="fw-bold text-white mb-0 pv-symptom-title">
                             Dostunuz konuşamaz, ama işaret verir
                         </h2>
                     </div>
                     <div class="col-lg-4">
-                        <p class="mb-0 small" style="color: rgba(255,255,255,0.82); line-height: 1.6;">
+                        <p class="mb-0 small pv-text-white-82">
                             En sık gözden kaçan dört değişiklik. Biri bile sürüyorsa beklemeden kontrol ettirmekte fayda var.
                         </p>
                     </div>
@@ -345,17 +211,17 @@
                 </div>
 
                 <div class="pv-symptom-cta-bar mt-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-                    <p class="mb-0 fw-semibold" style="color: var(--foreground);">
+                    <p class="mb-0 fw-semibold pv-text-foreground">
                         Bu belirtilerden birini mi gözlemlediniz?
-                        <span class="fw-normal" style="color: var(--muted-foreground);">Erken kontrol dostunuzun sağlığını korur.</span>
+                        <span class="fw-normal pv-text-muted">Erken kontrol dostunuzun sağlığını korur.</span>
                     </p>
                     @if (isAuth)
                     {
-                        @if (User.IsInRole("Veteriner"))
+                        @if (User.IsInRole(KlinikSabitleri.RolVeteriner))
                         {
                             <a asp-controller="VeterinerPanel" asp-action="Index" class="btn btn-vet-primary text-uppercase flex-shrink-0">HEKİM PANELİNE GİT</a>
                         }
-                        else if (User.IsInRole("Admin"))
+                        else if (User.IsInRole(KlinikSabitleri.RolAdmin))
                         {
                             <a asp-controller="Klinik" asp-action="Index" class="btn btn-vet-primary text-uppercase flex-shrink-0">YÖNETİM PANELİ</a>
                         }
@@ -377,11 +243,11 @@
 <!-- 4. HİZMETLERİMİZ ("Süresi de ücreti de baştan belli" + Özel Görseller) -->
 <section id="hizmetler" class="pv-services-section">
     <div class="container">
-        <div class="mb-5" style="max-width: 620px;">
-            <p class="small fw-bold text-uppercase mb-2" style="color: var(--primary); letter-spacing: 0.1em;">
+        <div class="mb-5 pv-services-intro">
+            <p class="small fw-bold text-uppercase mb-2 pv-eyebrow-primary">
                 Hizmetlerimiz
             </p>
-            <h2 class="fw-bold mb-3" style="font-size: clamp(1.9rem, 3.5vw, 2.65rem);">
+            <h2 class="fw-bold mb-3 pv-section-title-large">
                 Süresi de ücreti de baştan belli
             </h2>
             <p class="mb-0">
@@ -398,55 +264,10 @@
             }
             @if (filtrelenmisHizmetler != null && filtrelenmisHizmetler.Any())
             {
-                var yedekGorseller = new[]
-                {
-                    "service-examination.png",
-                    "service-vaccination.png",
-                    "service-surgery.png",
-                    "service-dental.png",
-                    "service-grooming.png",
-                    "service-exotic.png"
-                };
                 int idx = 0;
-                var trCulture = new System.Globalization.CultureInfo("tr-TR");
                 foreach (var h in filtrelenmisHizmetler)
                 {
-                    var adNorm = (h.Ad ?? "")
-                        .ToLower(trCulture)
-                        .Replace('\u0131', 'i')
-                        .Replace('\u015F', 's')
-                        .Replace('\u011F', 'g')
-                        .Replace('\u00FC', 'u')
-                        .Replace('\u00F6', 'o')
-                        .Replace('\u00E7', 'c');
-
-                    string gorselDosya = yedekGorseller[idx % yedekGorseller.Length];
-
-                    if (adNorm.Contains("dis") || adNorm.Contains("agiz"))
-                    {
-                        gorselDosya = "service-dental.png";
-                    }
-                    else if (adNorm.Contains("asi"))
-                    {
-                        gorselDosya = "service-vaccination.png";
-                    }
-                    else if (adNorm.Contains("cerrahi") || adNorm.Contains("ortopedi"))
-                    {
-                        gorselDosya = "service-surgery.png";
-                    }
-                    else if (adNorm.Contains("dermatoloji") || adNorm.Contains("tiras") || adNorm.Contains("tuy"))
-                    {
-                        gorselDosya = "service-grooming.png";
-                    }
-                    else if (adNorm.Contains("ic hastalik") || adNorm.Contains("egzotik"))
-                    {
-                        gorselDosya = "service-exotic.png";
-                    }
-                    else if (adNorm.Contains("genel") || adNorm.Contains("muayene"))
-                    {
-                        gorselDosya = "service-examination.png";
-                    }
-                    idx++;
+                    string gorselDosya = HizmetGorselYardimcisi.GorselDosyaAdi(h.Ad, idx++);
 
                     <div class="col-md-6 col-lg-4">
                         <div class="pv-service-card d-flex flex-column justify-content-between h-100">
@@ -457,14 +278,14 @@
 
                                 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
                                     <span class="pv-price-pill">
-                                        <i class="bi bi-clock" style="color: var(--primary);"></i>
+                                        <i class="bi bi-clock pv-text-primary"></i>
                                         @h.SureDakika dk • ₺@h.Ucret.ToString("N0")
                                     </span>
-                                    <span class="small fw-semibold" style="color: var(--primary);">Sabit Fiyat</span>
+                                    <span class="small fw-semibold pv-text-primary">Sabit Fiyat</span>
                                 </div>
 
                                 <h5 class="fw-bold mb-2">@h.Ad</h5>
-                                <p class="small mb-0" style="line-height: 1.65;">@(h.Aciklama ?? "Uzman veteriner hekimlerimiz eşliğinde güvenli ve şeffaf uygulama.")</p>
+                                <p class="small mb-0 pv-service-desc">@(h.Aciklama ?? "Uzman veteriner hekimlerimiz eşliğinde güvenli ve şeffaf uygulama.")</p>
                             </div>
                         </div>
                     </div>
@@ -475,7 +296,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="pv-service-card h-100">
                         <div class="pv-service-art"><img src="~/images/service-examination.png" alt="Genel Muayene" /></div>
-                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock" style="color: var(--primary);"></i> 30 dk • ₺750</span></div>
+                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock pv-text-primary"></i> 30 dk • ₺750</span></div>
                         <h5 class="fw-bold mb-2">Genel Muayene ve Teşhis</h5>
                         <p class="small mb-0">Baştan sona fiziksel muayene ve net teşhis.</p>
                     </div>
@@ -483,7 +304,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="pv-service-card h-100">
                         <div class="pv-service-art"><img src="~/images/service-vaccination.png" alt="Periyodik Aşı" /></div>
-                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock" style="color: var(--primary);"></i> 20 dk • ₺600</span></div>
+                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock pv-text-primary"></i> 20 dk • ₺600</span></div>
                         <h5 class="fw-bold mb-2">Periyodik Aşı Uygulamaları</h5>
                         <p class="small mb-0">Karma, kuduz ve iç-dış parazit takvimi.</p>
                     </div>
@@ -491,7 +312,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="pv-service-card h-100">
                         <div class="pv-service-art"><img src="~/images/service-dental.png" alt="Ağız ve Diş Sağlığı" /></div>
-                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock" style="color: var(--primary);"></i> 45 dk • ₺1.800</span></div>
+                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock pv-text-primary"></i> 45 dk • ₺1.800</span></div>
                         <h5 class="fw-bold mb-2">Ağız ve Diş Sağlığı</h5>
                         <p class="small mb-0">Diş taşı temizliği ve ağız bakımı.</p>
                     </div>
@@ -499,7 +320,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="pv-service-card h-100">
                         <div class="pv-service-art"><img src="~/images/service-grooming.png" alt="Dermatoloji ve Tüy Bakımı" /></div>
-                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock" style="color: var(--primary);"></i> 30 dk • ₺950</span></div>
+                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock pv-text-primary"></i> 30 dk • ₺950</span></div>
                         <h5 class="fw-bold mb-2">Dermatoloji &amp; Medikal Bakım</h5>
                         <p class="small mb-0">Cilt ve tüy hassasiyeti muayenesi.</p>
                     </div>
@@ -507,7 +328,7 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="pv-service-card h-100">
                         <div class="pv-service-art"><img src="~/images/service-exotic.png" alt="Egzotik Hayvan Danışmanlığı" /></div>
-                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock" style="color: var(--primary);"></i> 40 dk • ₺650</span></div>
+                        <div class="mb-3"><span class="pv-price-pill"><i class="bi bi-clock pv-text-primary"></i> 40 dk • ₺650</span></div>
                         <h5 class="fw-bold mb-2">Egzotik Hayvan Danışmanlığı</h5>
                         <p class="small mb-0">Küçük dostlar için özel bakım ve beslenme.</p>
                     </div>
@@ -517,17 +338,21 @@
     </div>
 </section>
 <!-- 5. AI & MCP ASİSTAN (Sol: Yeşil Papağan + 01-02-03 Kartlar | Sağ: Canlı Sohbet) -->
-<section id="ai-asistan" class="py-5 my-3" style="scroll-margin-top: 6rem;">
+<section id="ai-asistan" class="py-5 my-3 pv-scroll-offset"
+         data-auth="@(isAuth ? "true" : "false")"
+         data-login-url="@Url.Action("Login", "Account")"
+         data-randevu-url="@Url.Action("Create", "Randevu")"
+         data-randevu-login-url="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Create", "Randevu") })">
     <div class="container">
         <div class="pv-assistant-shell">
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
-                    <span class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1.5 small fw-bold text-uppercase mb-3"
-                          style="background-color: var(--primary-soft); color: var(--primary); letter-spacing: 0.08em;">
+                    <span class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1.5 small fw-bold text-uppercase mb-3 pv-ai-badge"
+                         >
                         <i class="bi bi-stars"></i> AI &amp; MCP Asistan
                     </span>
 
-                    <h2 class="fw-bold mb-3" style="font-size: clamp(1.8rem, 3.2vw, 2.35rem); line-height: 1.15;">
+                    <h2 class="fw-bold mb-3 pv-ai-title">
                         Yapay Zekâ Asistanınızla Doğrudan Bağlantılı Klinik
                     </h2>
 
@@ -561,50 +386,50 @@
 
                 <!-- Sağ Sütun: Canlı MCP Sohbet Penceresi -->
                 <div class="col-lg-6">
-                    <div class="pv-chat-window" style="position: relative; z-index: 2;">
-                        <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom" style="border-color: var(--border) !important;">
+                    <div class="pv-chat-window pv-chat-window-elevated">
+                        <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom pv-border-soft">
                             <div class="d-flex align-items-center gap-3">
-                                <span class="rounded-circle d-inline-grid place-items-center border"
-                                      style="width: 36px; height: 36px; background-color: var(--surface);">
-                                    <i class="bi bi-heart-fill" style="color: var(--primary); font-size: 0.9rem;"></i>
+                                <span class="rounded-circle d-inline-grid place-items-center border pv-chat-avatar"
+                                     >
+                                    <i class="bi bi-heart-fill pv-chat-avatar-icon"></i>
                                 </span>
                                 <div class="lh-sm">
-                                    <div class="fw-bold small" style="color: var(--foreground);">PatiVet MCP Asistan</div>
-                                    <div class="d-flex align-items-center gap-1" style="font-size: 0.75rem;">
-                                        <span class="rounded-circle d-inline-block" style="width: 6px; height: 6px; background-color: var(--sage);"></span>
+                                    <div class="fw-bold small pv-text-foreground">PatiVet MCP Asistan</div>
+                                    <div class="d-flex align-items-center gap-1 pv-chat-status">
+                                        <span class="rounded-circle d-inline-block pv-chat-dot"></span>
                                         @(isAuth ? "Güvenli oturum bağlı • Canlı MCP" : "Genel bilgi modu • Kişisel veri için giriş yapın")
                                     </div>
                                 </div>
                             </div>
-                            <span class="badge rounded-pill" style="background-color: var(--primary-soft); color: var(--primary); font-size: 0.7rem;">
+                            <span class="badge rounded-pill pv-mcp-endpoint-badge">
                                 /api/mcp
                             </span>
                         </div>
 
-                        <div id="pv-mcp-messages" class="p-4 d-flex flex-column gap-3" style="max-height: 360px; overflow-y: auto;">
+                        <div id="pv-mcp-messages" class="p-4 d-flex flex-column gap-3 pv-chat-messages">
                             <div class="pv-chat-bot">
-                                <p class="small mb-2" style="color: var(--foreground);">
+                                <p class="small mb-2 pv-text-foreground">
                                     @(isAuth
                                         ? "Merhaba! Kişisel klinik kayıtlarınıza bağlıyım. Aşı takviminizi, kayıtlı dostlarınızı, randevularınızı veya bir belirti için uzman hekim önerisini sorabilirsiniz."
                                         : "Merhaba! Klinik hizmetlerimizi ve ücretlerini sorabilir ya da dostunuzun belirtisini yazarak uzman hekim önerisi alabilirsiniz.")
                                 </p>
                                 <div class="d-flex flex-wrap gap-2 mt-2">
-                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick" data-query="Aşı takvimimi göster"
-                                            style="background-color: var(--surface); font-size: 0.78rem;">
+                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Aşı takvimimi göster"
+                                           >
                                         💉 Aşı takvimim
                                     </button>
-                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick" data-query="Kaşıntı ve tüy dökülmesi için uzman öner"
-                                            style="background-color: var(--surface); font-size: 0.78rem;">
+                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Kaşıntı ve tüy dökülmesi için uzman öner"
+                                           >
                                         🩺 Kaşıntı için uzman öner
                                     </button>
-                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick" data-query="Klinik hizmetleri ve ücretleri neler?"
-                                            style="background-color: var(--surface); font-size: 0.78rem;">
+                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Klinik hizmetleri ve ücretleri neler?"
+                                           >
                                         📋 Hizmetler &amp; Ücretler
                                     </button>
                                     @if (isAuth)
                                     {
-                                        <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick" data-query="Kayıtlı dostlarımı listele"
-                                                style="background-color: var(--surface); font-size: 0.78rem;">
+                                        <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Kayıtlı dostlarımı listele"
+                                               >
                                             🐾 Dostlarım
                                         </button>
                                     }
@@ -612,12 +437,12 @@
                             </div>
                         </div>
 
-                        <form id="pv-mcp-form" class="d-flex align-items-center gap-2 px-4 py-3 border-top" style="border-color: var(--border) !important;">
-                            <input id="pv-mcp-input" type="text" class="form-control rounded-pill px-3 py-2 small border"
-                                   style="background-color: var(--surface);"
+                        <form id="pv-mcp-form" class="d-flex align-items-center gap-2 px-4 py-3 border-top pv-border-soft">
+                            <input id="pv-mcp-input" type="text" class="form-control rounded-pill px-3 py-2 small border pv-bg-surface"
+                                  
                                    placeholder="Örn: Pamuk'un aşısı ne zaman? veya Kaşıntı var..." autocomplete="off" />
-                            <button type="submit" id="pv-mcp-send" class="btn rounded-circle d-inline-grid place-items-center text-white flex-shrink-0"
-                                    style="width: 38px; height: 38px; background-color: var(--primary);" aria-label="Gönder">
+                            <button type="submit" id="pv-mcp-send" class="btn rounded-circle d-inline-grid place-items-center text-white flex-shrink-0 pv-chat-send-btn"
+                                    aria-label="Gönder">
                                 <i class="bi bi-send-fill small"></i>
                             </button>
                         </form>
@@ -628,254 +453,10 @@
     </div>
 </section>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const isAuthenticated = @(isAuth ? "true" : "false");
-    const loginUrl = '@Url.Action("Login", "Account")';
-    const randevuUrl = '@Url.Action("Create", "Randevu")';
-    const randevuLoginUrl = '@Url.Action("Login", "Account", new { returnUrl = Url.Action("Create", "Randevu") })';
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
 
-    const messagesBox = document.getElementById("pv-mcp-messages");
-    const form = document.getElementById("pv-mcp-form");
-    const input = document.getElementById("pv-mcp-input");
-
-    function sonrakiHaftaIciIso() {
-        const d = new Date();
-        d.setDate(d.getDate() + 1);
-        while (d.getDay() === 0 || d.getDay() === 6) {
-            d.setDate(d.getDate() + 1);
-        }
-        return d.toISOString().split("T")[0];
-    }
-
-    function tarihFormatla(isoStr) {
-        if (!isoStr) return "-";
-        const d = new Date(isoStr);
-        if (isNaN(d.getTime())) return isoStr;
-        return d.toLocaleDateString("tr-TR", { day: "2-digit", month: "long", year: "numeric" });
-    }
-
-    function kullaniciBalonuEkle(metin) {
-        const div = document.createElement("div");
-        div.className = "pv-chat-user";
-        div.textContent = metin;
-        messagesBox.appendChild(div);
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
-
-    function botBalonuOlustur() {
-        const div = document.createElement("div");
-        div.className = "pv-chat-bot";
-        messagesBox.appendChild(div);
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-        return div;
-    }
-
-    function girisUyarisiGoster(balon) {
-        const p = document.createElement("p");
-        p.className = "small mb-2";
-        p.style.color = "var(--foreground)";
-        p.textContent = "Kişisel evcil hayvan, aşı takvimi ve randevu bilgilerinize güvenlik gereği yalnızca oturum açtıktan sonra erişebilirsiniz.";
-        balon.appendChild(p);
-
-        const a = document.createElement("a");
-        a.href = loginUrl;
-        a.className = "d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1.5 text-decoration-none small fw-semibold";
-        a.style.backgroundColor = "var(--primary-soft)";
-        a.style.color = "var(--primary)";
-        a.textContent = "Giriş Yap ve Devam Et →";
-        balon.appendChild(a);
-    }
-
-    async function mcpAracCagir(toolName, args) {
-        const res = await fetch("/api/mcp", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                jsonrpc: "2.0",
-                id: Date.now(),
-                method: "tools/call",
-                params: { name: toolName, arguments: args || {} }
-            })
-        });
-
-        const data = await res.json();
-        if (data.error) {
-            throw new Error(data.error.message || "MCP sunucu hatası oluştu.");
-        }
-
-        const rawText = data.result && data.result.content && data.result.content[0] && data.result.content[0].text;
-        if (rawText) {
-            try { return JSON.parse(rawText); } catch { return { mesaj: rawText }; }
-        }
-        return data.result || {};
-    }
-
-    async function soruyuIsle(metin) {
-        const temiz = metin.trim();
-        if (!temiz) return;
-
-        kullaniciBalonuEkle(temiz);
-        const balon = botBalonuOlustur();
-        balon.textContent = "Klinik kayıtları sorgulanıyor...";
-
-        const q = temiz.toLocaleLowerCase("tr-TR");
-        const asiRegex = /(^|[^a-zçğıöşü])(aşı|asi|aşısı|aşısını|aşım|aşılar|aşıları|takvim|takvimi|takvimim|karma|kuduz)($|[^a-zçğıöşü])/;
-        const dostRegex = /(^|[^a-zçğıöşü])(dost|dostlar|dostlarım|hayvan|hayvanlar|hayvanlarım|kedi|kedim|köpek|kopek|köpeğim)($|[^a-zçğıöşü])/;
-        const randevuRegex = /(^|[^a-zçğıöşü])(randevu|randevum|randevular|randevularım)($|[^a-zçğıöşü])/;
-        const hizmetRegex = /(^|[^a-zçğıöşü])(hizmet|hizmetler|hizmetleri|ücret|ucret|ücretler|fiyat|fiyatlar)($|[^a-zçğıöşü])/;
-
-        try {
-            if (asiRegex.test(q)) {
-                if (!isAuthenticated) {
-                    balon.textContent = "";
-                    girisUyarisiGoster(balon);
-                    return;
-                }
-                const sonuc = await mcpAracCagir("asi_takvimimi_getir", {});
-                balon.textContent = "";
-                const kayitlar = sonuc.kayitlar || [];
-                if (!kayitlar.length) {
-                    balon.textContent = "Kayıtlı bir aşı takvimi bulunamadı.";
-                    return;
-                }
-                const baslik = document.createElement("p");
-                baslik.className = "small fw-semibold mb-2";
-                baslik.style.color = "var(--foreground)";
-                baslik.textContent = "Kayıtlı aşı takviminiz:";
-                balon.appendChild(baslik);
-
-                kayitlar.slice(0, 4).forEach(function (k) {
-                    const kart = document.createElement("div");
-                    kart.className = "rounded-3 border bg-white p-2 px-3 mb-2 small";
-                    const ust = document.createElement("div");
-                    ust.className = "fw-bold";
-                    ust.style.color = "var(--foreground)";
-                    ust.textContent = (k.evcilHayvanAdi || "Dostunuz") + " • " + (k.asiAdi || "Aşı");
-                    const alt = document.createElement("div");
-                    alt.className = "text-muted";
-                    alt.style.fontSize = "0.75rem";
-                    alt.textContent = "Sonraki Doz: " + tarihFormatla(k.sonrakiDozTarihi) + " (" + (k.durum || "Planlandı") + ")";
-                    kart.appendChild(ust);
-                    kart.appendChild(alt);
-                    balon.appendChild(kart);
-                });
-
-                const link = document.createElement("a");
-                link.href = randevuUrl;
-                link.className = "d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 mt-1 text-decoration-none small fw-semibold";
-                link.style.backgroundColor = "var(--primary-soft)";
-                link.style.color = "var(--primary)";
-                link.textContent = "Bu tarihe randevu oluştur →";
-                balon.appendChild(link);
-            }
-            else if (dostRegex.test(q)) {
-                if (!isAuthenticated) {
-                    balon.textContent = "";
-                    girisUyarisiGoster(balon);
-                    return;
-                }
-                const sonuc = await mcpAracCagir("dostlarimi_listele", {});
-                balon.textContent = "";
-                const liste = sonuc.kayitlar || sonuc.evcilHayvanlar || [];
-                if (!liste.length) {
-                    balon.textContent = "Henüz kayıtlı bir evcil hayvanınız bulunmuyor.";
-                    return;
-                }
-                liste.forEach(function (h) {
-                    const kart = document.createElement("div");
-                    kart.className = "rounded-3 border bg-white p-2 px-3 mb-2 small";
-                    kart.textContent = "🐾 " + h.ad + " (" + h.tur + (h.irk ? " / " + h.irk : "") + ")";
-                    balon.appendChild(kart);
-                });
-            }
-            else if (randevuRegex.test(q)) {
-                if (!isAuthenticated) {
-                    balon.textContent = "";
-                    girisUyarisiGoster(balon);
-                    return;
-                }
-                const sonuc = await mcpAracCagir("randevularimi_listele", {});
-                balon.textContent = "";
-                const liste = sonuc.kayitlar || sonuc.randevular || [];
-                if (!liste.length) {
-                    balon.textContent = "Aktif veya geçmiş randevunuz bulunmuyor.";
-                    return;
-                }
-                liste.slice(0, 4).forEach(function (r) {
-                    const kart = document.createElement("div");
-                    kart.className = "rounded-3 border bg-white p-2 px-3 mb-2 small";
-                    kart.textContent = "📅 " + (r.evcilHayvanAdi || "") + " • " + (r.hizmetAdi || "") + " — " + tarihFormatla(r.baslangicZamani) + " [" + (r.durum || "") + "]";
-                    balon.appendChild(kart);
-                });
-            }
-            else if (hizmetRegex.test(q)) {
-                const sonuc = await mcpAracCagir("hizmetleri_listele", {});
-                balon.textContent = "";
-                const liste = sonuc.kayitlar || sonuc.hizmetler || [];
-                if (!liste.length) {
-                    balon.textContent = "Hizmet listesi şu an görüntülenemiyor.";
-                    return;
-                }
-                liste.slice(0, 5).forEach(function (h) {
-                    const satir = document.createElement("div");
-                    satir.className = "rounded-3 border bg-white p-2 px-3 mb-1 small";
-                    satir.textContent = "• " + h.ad + " (" + h.sureDakika + " dk — ₺" + h.ucret + ")";
-                    balon.appendChild(satir);
-                });
-            }
-            else {
-                const tarih = sonrakiHaftaIciIso();
-                const sonuc = await mcpAracCagir("belirtiye_gore_uzman_oner", { belirtiler: temiz, tarih: tarih });
-                balon.textContent = "";
-
-                const baslik = document.createElement("p");
-                baslik.className = "small fw-semibold mb-2";
-                baslik.style.color = "var(--foreground)";
-                baslik.textContent = (sonuc.onerilenUzmanlik || "Genel Muayene") + " ön değerlendirmesi (" + tarihFormatla(tarih) + "):";
-                balon.appendChild(baslik);
-
-                const hekimler = sonuc.uygunHekimler || sonuc.hekimler || [];
-                if (hekimler.length) {
-                    const h = hekimler[0];
-                    const kart = document.createElement("div");
-                    kart.className = "rounded-3 border bg-white p-2 px-3 mb-2 small";
-                    const saatler = (h.musaitSaatler || h.MusaitSaatler || []).slice(0, 4).join(", ");
-                    kart.textContent = "🩺 " + (h.adSoyad || h.veterinerAdi || "Uzman Hekim") + (saatler ? " • Uygun saatler: " + saatler : "");
-                    balon.appendChild(kart);
-                } else if (sonuc.aciklama || sonuc.mesaj) {
-                    const p = document.createElement("p");
-                    p.className = "small mb-2";
-                    p.textContent = sonuc.aciklama || sonuc.mesaj;
-                    balon.appendChild(p);
-                }
-
-                const link = document.createElement("a");
-                link.href = isAuthenticated ? randevuUrl : randevuLoginUrl;
-                link.className = "d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 text-decoration-none small fw-semibold";
-                link.style.backgroundColor = "var(--primary-soft)";
-                link.style.color = "var(--primary)";
-                link.textContent = isAuthenticated ? "Hemen Randevu Al →" : "Randevu İçin Giriş Yap →";
-                balon.appendChild(link);
-            }
-        } catch (err) {
-            balon.textContent = "İşlem sırasında bir uyarı oluştu: " + err.message;
-        }
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
-
-    form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const deger = input.value;
-        input.value = "";
-        soruyuIsle(deger);
-    });
-
-    document.querySelectorAll(".pv-mcp-quick").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            soruyuIsle(btn.getAttribute("data-query") || "");
-        });
-    });
-});
-</script>
+@section Scripts {
+    <script src="~/js/mcp-chat.js" asp-append-version="true"></script>
+}

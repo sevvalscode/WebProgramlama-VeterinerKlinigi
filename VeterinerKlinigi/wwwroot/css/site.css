@@ -477,3 +477,252 @@ main .card {
     background-color: var(--apricot-soft);
     color: var(--apricot);
 }
+
+/* =========================================================
+   Görünümlerden taşınan sınıflar (birebir aynı görünüm)
+   ========================================================= */
+
+/* _Layout.cshtml <style> bloğundan (aynı sıra/öncelik korunarak) */
+.pv-nav-link { font-weight: 500; color: var(--foreground); transition: color .18s ease; }
+.pv-nav-link:hover, .pv-nav-active { color: var(--primary) !important; font-weight: 700; }
+.pv-role-dropdown-btn {
+    border: 1.5px solid rgba(102, 103, 171, 0.28);
+    background-color: rgba(102, 103, 171, 0.06);
+    color: var(--primary);
+    font-weight: 600;
+    border-radius: 999px;
+    transition: all .18s ease;
+}
+.pv-role-dropdown-btn:hover, .pv-role-dropdown-btn.is-active {
+    background-color: rgba(102, 103, 171, 0.14);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.pv-dropdown-menu {
+    min-width: 215px;
+    padding: 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: 0 14px 32px rgba(24, 24, 48, 0.10);
+}
+.pv-dropdown-menu .dropdown-item {
+    border-radius: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+.pv-dropdown-menu .dropdown-item.active,
+.pv-dropdown-menu .dropdown-item:active {
+    background-color: rgba(102, 103, 171, 0.12);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Genel amaçlı metin / zemin / rozet sınıfları */
+.pv-text-foreground { color: var(--foreground); }
+.pv-text-muted { color: var(--muted-foreground); }
+.pv-text-primary { color: var(--primary); }
+.pv-text-apricot-dark { color: #C96A16; }
+.pv-text-sage { color: var(--sage); }
+.pv-text-teal { color: #5AA9B6; }
+.pv-bg-surface { background-color: var(--surface); }
+.pv-border-soft { border-color: var(--border) !important; }
+.pv-badge-warning { background-color: var(--apricot-soft); color: #C96A16; }
+.pv-badge-success { background-color: var(--sage-soft); color: var(--sage); }
+.pv-badge-primary { background-color: var(--primary-soft); color: var(--primary); }
+.pv-btn-sage { background-color: var(--sage); }
+
+/* Account / AccessDenied */
+.pv-card-peach-border { border-color: var(--vet-peach); }
+.pv-denied-icon {
+    width: 64px;
+    height: 64px;
+    background-color: var(--vet-peach-soft);
+    color: #C85A48;
+    font-size: 1.8rem;
+}
+
+/* _Layout header/footer */
+.pv-brand-mark {
+    width: 40px;
+    height: 40px;
+    background-color: var(--primary);
+}
+.pv-brand-subtitle { font-size: 0.72rem; }
+.pv-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #6868AC 0%, #7871C4 100%);
+}
+.pv-footer-decor {
+    position: absolute;
+    top: -70px;
+    left: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    pointer-events: none;
+}
+.pv-footer-logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+}
+.pv-footer-title {
+    font-size: clamp(1.55rem, 2.7vw, 2.1rem);
+    line-height: 1.15;
+}
+.pv-footer-desc {
+    color: rgba(255,255,255,0.9);
+    max-width: 520px;
+    line-height: 1.55;
+}
+.pv-footer-pill {
+    background: rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+}
+.pv-footer-pill-icon { color: #F28D52; }
+.pv-footer-cat-img {
+    width: 100%;
+    max-width: 430px;
+    max-height: 325px;
+    height: auto;
+    object-fit: contain;
+    object-position: bottom right;
+    display: block;
+    margin-top: -26px;
+    margin-bottom: -1px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+.pv-footer-bottom-bar {
+    border-top: 1px solid rgba(255,255,255,0.18);
+    background: rgba(0,0,0,0.06);
+}
+.pv-footer-bottom-text {
+    color: rgba(255,255,255,0.82);
+    font-size: 0.78rem;
+}
+
+/* EvcilHayvan */
+.pv-pet-card-img { height: 215px; object-fit: cover; }
+.pv-pet-placeholder {
+    height: 175px;
+    background: linear-gradient(135deg, var(--surface) 0%, rgba(102,103,171,0.12) 100%);
+}
+.pv-pet-placeholder-icon { color: var(--primary); opacity: 0.4; }
+.pv-chip-surface { background-color: var(--surface); color: var(--foreground); }
+.pv-photo-thumb { width: 96px; height: 96px; object-fit: cover; }
+.pv-detail-photo { height: 260px; object-fit: cover; }
+.pv-detail-placeholder { height: 200px; background-color: var(--surface); }
+.pv-detail-photo-icon { color: var(--primary); opacity: 0.4; }
+.pv-muayene-photo { height: 210px; object-fit: cover; }
+
+/* Hizmet / Klinik */
+.pv-alert-success {
+    border-radius: var(--radius-card-inner);
+    background-color: var(--vet-mint-soft);
+    color: #1F4E38;
+}
+.pv-badge-price {
+    border-radius: var(--radius-card-inner);
+    background-color: var(--vet-blue-soft);
+    color: #3D8B98;
+}
+.pv-hospital-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-card-inner);
+    background-color: var(--vet-blue-soft);
+    color: #4A9BA8;
+    font-size: 1.4rem;
+}
+
+/* Veteriner / Panel */
+.pv-uzmanlik-badge { background-color: var(--vet-orange-soft); color: #D97218; }
+.pv-work-hours-text { color: var(--vet-purple); }
+
+/* Home / Index */
+.pv-scroll-offset { scroll-margin-top: 6rem; }
+.pv-hero-decor-wrap { inset: 0; pointer-events: none; }
+.pv-hero-paw-top {
+    top: -55px;
+    right: -45px;
+    width: 250px;
+    height: 250px;
+    transform: rotate(24deg);
+    opacity: 0.11;
+}
+.pv-hero-paw-bottom {
+    bottom: -70px;
+    left: -55px;
+    width: 280px;
+    height: 280px;
+    transform: rotate(-18deg);
+    opacity: 0.11;
+}
+.pv-hero-lead { max-width: 460px; line-height: 1.68; }
+.pv-hero-pets-wrap { max-width: 540px; }
+.pv-eyebrow-primary { color: var(--primary); letter-spacing: 0.1em; }
+.pv-section-title-philosophy { font-size: clamp(1.9rem, 3.5vw, 2.65rem); line-height: 1.15; }
+.pv-body-relaxed { line-height: 1.7; }
+.pv-section-title-large { font-size: clamp(1.9rem, 3.5vw, 2.65rem); }
+.pv-symptom-circle-lg {
+    position: absolute;
+    top: -110px;
+    right: -80px;
+    width: 340px;
+    height: 340px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+}
+.pv-symptom-circle-sm {
+    position: absolute;
+    top: -30px;
+    right: 120px;
+    width: 190px;
+    height: 190px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+}
+.pv-text-white-72 { color: rgba(255,255,255,0.72); letter-spacing: 0.1em; }
+.pv-text-white-82 { color: rgba(255,255,255,0.82); line-height: 1.6; }
+.pv-symptom-title { font-size: clamp(1.85rem, 3.4vw, 2.5rem); }
+.pv-services-intro { max-width: 620px; }
+.pv-service-desc { line-height: 1.65; }
+.pv-ai-badge {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    letter-spacing: 0.08em;
+}
+.pv-ai-title { font-size: clamp(1.8rem, 3.2vw, 2.35rem); line-height: 1.15; }
+.pv-chat-window-elevated { position: relative; z-index: 2; }
+.pv-chat-avatar {
+    width: 36px;
+    height: 36px;
+    background-color: var(--surface);
+}
+.pv-chat-avatar-icon { color: var(--primary); font-size: 0.9rem; }
+.pv-chat-status { font-size: 0.75rem; }
+.pv-chat-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--sage);
+}
+.pv-mcp-endpoint-badge {
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.7rem;
+}
+.pv-chat-messages { max-height: 360px; overflow-y: auto; }
+.pv-mcp-quick-btn { background-color: var(--surface); font-size: 0.78rem; }
+.pv-chat-send-btn {
+    width: 38px;
+    height: 38px;
+    background-color: var(--primary);
+}

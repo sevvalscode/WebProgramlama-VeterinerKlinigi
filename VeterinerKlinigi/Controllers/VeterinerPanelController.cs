@@ -1,92 +1,61 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Constants;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 using VeterinerKlinigi.ViewModels;
 
 namespace VeterinerKlinigi.Controllers
 {
-    [Authorize(Roles = "Veteriner,Admin")]
+    [Authorize(Roles = KlinikSabitleri.RollerVeterinerAdmin)]
     public class VeterinerPanelController : Controller
     {
-        private readonly AppDbContext _context;
+        private readonly IRandevuServisi _randevuServisi;
+        private readonly IVeterinerServisi _veterinerServisi;
 
-        public VeterinerPanelController(AppDbContext context)
+        public VeterinerPanelController(IRandevuServisi randevuServisi, IVeterinerServisi veterinerServisi)
         {
-            _context = context;
+            _randevuServisi = randevuServisi;
+            _veterinerServisi = veterinerServisi;
         }
 
         private string GetCurrentUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
-        private async Task<Veteriner?> GetCurrentVeterinerAsync()
+        private async Task<int?> GetAktifVeterinerIdAsync(bool isAdmin)
         {
-            var userId = GetCurrentUserId();
-            return await _context.Veterinerler
-                .Include(v => v.User)
-                .FirstOrDefaultAsync(v => v.User != null && v.User.Id == userId);
+            if (isAdmin) return null;
+            var vet = await _veterinerServisi.GetByUserIdAsync(GetCurrentUserId());
+            return vet?.Id;
         }
 
         // GET: /VeterinerPanel
         public async Task<IActionResult> Index(RandevuDurumu? durum, DateTime? tarih)
         {
-            var vet = await GetCurrentVeterinerAsync();
-            if (!User.IsInRole("Admin") && vet == null)
+            var isAdmin = User.IsInRole(KlinikSabitleri.RolAdmin);
+            var vet = await _veterinerServisi.GetByUserIdAsync(GetCurrentUserId());
+
+            if (!isAdmin && vet == null)
             {
                 TempData["Hata"] = "Hesabınıza tanımlı bir veteriner hekim profili bulunamadı.";
                 return View(new List<Randevu>());
             }
 
-            var temelSorgu = _context.Randevular
-                .AsNoTracking()
-                .Include(r => r.EvcilHayvan)
-                    .ThenInclude(h => h!.Sahip)
-                .Include(r => r.Hizmet)
-                .Include(r => r.Veteriner)
-                    .ThenInclude(v => v!.User)
-                .AsQueryable();
-
-            if (!User.IsInRole("Admin") && vet != null)
-            {
-                temelSorgu = temelSorgu.Where(r => r.VeterinerId == vet.Id);
-            }
-
-            var bugun = DateTime.Today;
-            var yarin = bugun.AddDays(1);
+            var veri = await _randevuServisi.GetHekimPaneliAsync(vet?.Id, isAdmin, durum, tarih);
 
             ViewBag.HekimAdi = vet?.User?.AdSoyad ?? "Yönetici Görünümü";
             ViewBag.Uzmanlik = vet?.UzmanlikAlani ?? "Tüm Hekimler";
             ViewBag.CalismaSaatleri = vet != null
                 ? $"{vet.MusaitlikBaslangic:hh\\:mm} – {vet.MusaitlikBitis:hh\\:mm}"
                 : "Klinik Geneli";
-            ViewBag.BugunSayisi = await temelSorgu.CountAsync(r =>
-                r.BaslangicZamani >= bugun && r.BaslangicZamani < yarin &&
-                r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi);
-            ViewBag.BekleyenSayisi = await temelSorgu.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor);
-            ViewBag.OnayliSayisi = await temelSorgu.CountAsync(r => r.Durum == RandevuDurumu.Onaylandi);
-            ViewBag.TamamlananSayisi = await temelSorgu.CountAsync(r => r.Durum == RandevuDurumu.Tamamlandi);
-
-            var filtreliSorgu = temelSorgu;
-            if (durum.HasValue)
-                filtreliSorgu = filtreliSorgu.Where(r => r.Durum == durum.Value);
-
-            if (tarih.HasValue)
-            {
-                var secilen = tarih.Value.Date;
-                var ertesi = secilen.AddDays(1);
-                filtreliSorgu = filtreliSorgu.Where(r => r.BaslangicZamani >= secilen && r.BaslangicZamani < ertesi);
-            }
-
+            ViewBag.BugunSayisi = veri.BugunSayisi;
+            ViewBag.BekleyenSayisi = veri.BekleyenSayisi;
+            ViewBag.OnayliSayisi = veri.OnayliSayisi;
+            ViewBag.TamamlananSayisi = veri.TamamlananSayisi;
             ViewBag.SeciliDurum = durum;
             ViewBag.SeciliTarih = tarih?.ToString("yyyy-MM-dd");
 
-            var liste = await filtreliSorgu
-                .OrderBy(r => r.Durum == RandevuDurumu.Bekliyor ? 0 : (r.Durum == RandevuDurumu.Onaylandi ? 1 : 2))
-                .ThenBy(r => r.BaslangicZamani)
-                .ToListAsync();
-
-            return View(liste);
+            return View(veri.Randevular);
         }
 
         // POST: /VeterinerPanel/Onayla/5
@@ -94,22 +63,20 @@ namespace VeterinerKlinigi.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Onayla(int id)
         {
-            var randevu = await _context.Randevular.FindAsync(id);
-            if (randevu == null) return NotFound();
+            var isAdmin = User.IsInRole(KlinikSabitleri.RolAdmin);
+            var vetId = await GetAktifVeterinerIdAsync(isAdmin);
+            var sonuc = await _randevuServisi.OnaylaAsync(id, vetId, isAdmin);
 
-            if (!await YetkiliMiAsync(randevu))
-                return Forbid();
+            if (sonuc.Bulunamadi) return NotFound();
+            if (sonuc.Yetkisiz) return Forbid();
 
-            if (randevu.Durum != RandevuDurumu.Bekliyor)
+            if (!sonuc.Basarili)
             {
-                TempData["Hata"] = "Yalnızca 'Bekliyor' durumundaki randevular onaylanabilir.";
+                TempData["Hata"] = sonuc.Mesaj;
                 return RedirectToAction(nameof(Index));
             }
 
-            randevu.Durum = RandevuDurumu.Onaylandi;
-            await _context.SaveChangesAsync();
-
-            TempData["Basari"] = "Randevu onaylandı ve hasta takviminize eklendi.";
+            TempData["Basari"] = sonuc.Mesaj;
             return RedirectToAction(nameof(Index));
         }
 
@@ -118,22 +85,20 @@ namespace VeterinerKlinigi.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reddet(int id)
         {
-            var randevu = await _context.Randevular.FindAsync(id);
-            if (randevu == null) return NotFound();
+            var isAdmin = User.IsInRole(KlinikSabitleri.RolAdmin);
+            var vetId = await GetAktifVeterinerIdAsync(isAdmin);
+            var sonuc = await _randevuServisi.ReddetAsync(id, vetId, isAdmin);
 
-            if (!await YetkiliMiAsync(randevu))
-                return Forbid();
+            if (sonuc.Bulunamadi) return NotFound();
+            if (sonuc.Yetkisiz) return Forbid();
 
-            if (randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi)
+            if (!sonuc.Basarili)
             {
-                TempData["Hata"] = "Tamamlanmış veya iptal edilmiş randevular reddedilemez.";
+                TempData["Hata"] = sonuc.Mesaj;
                 return RedirectToAction(nameof(Index));
             }
 
-            randevu.Durum = RandevuDurumu.Reddedildi;
-            await _context.SaveChangesAsync();
-
-            TempData["Basari"] = "Randevu reddedildi ve ilgili saat dilimi yeniden boşa çıkarıldı.";
+            TempData["Basari"] = sonuc.Mesaj;
             return RedirectToAction(nameof(Index));
         }
 
@@ -141,18 +106,19 @@ namespace VeterinerKlinigi.Controllers
         [HttpGet]
         public async Task<IActionResult> Muayene(int id)
         {
-            var randevu = await RandevuDetayGetirAsync(id);
-            if (randevu == null) return NotFound();
+            var isAdmin = User.IsInRole(KlinikSabitleri.RolAdmin);
+            var vetId = await GetAktifVeterinerIdAsync(isAdmin);
+            var sonuc = await _randevuServisi.MuayeneFormuGetirAsync(id, vetId, isAdmin);
 
-            if (!await YetkiliMiAsync(randevu))
-                return Forbid();
-
-            if (randevu.Durum == RandevuDurumu.Reddedildi || randevu.Durum == RandevuDurumu.IptalEdildi)
+            if (sonuc.Bulunamadi) return NotFound();
+            if (sonuc.Yetkisiz) return Forbid();
+            if (!sonuc.Basarili)
             {
-                TempData["Hata"] = "Reddedilmiş veya iptal edilmiş randevular için muayene kaydı girilemez.";
+                TempData["Hata"] = sonuc.HataMesaji;
                 return RedirectToAction(nameof(Index));
             }
 
+            var randevu = sonuc.Randevu!;
             ViewBag.Randevu = randevu;
             return View(new MuayeneTamamlaViewModel
             {
@@ -169,67 +135,30 @@ namespace VeterinerKlinigi.Controllers
         {
             if (id != model.RandevuId) return BadRequest();
 
-            var randevu = await RandevuDetayGetirAsync(id);
-            if (randevu == null) return NotFound();
+            var isAdmin = User.IsInRole(KlinikSabitleri.RolAdmin);
+            var vetId = await GetAktifVeterinerIdAsync(isAdmin);
+            var sonuc = await _randevuServisi.MuayeneTamamlaAsync(id, model, vetId, isAdmin, ModelState.IsValid);
 
-            if (!await YetkiliMiAsync(randevu))
-                return Forbid();
+            if (sonuc.Bulunamadi) return NotFound();
+            if (sonuc.Yetkisiz) return Forbid();
 
-            if (randevu.Durum == RandevuDurumu.Reddedildi || randevu.Durum == RandevuDurumu.IptalEdildi)
+            foreach (var hata in sonuc.AlanHatalari)
+                ModelState.AddModelError(hata.Alan, hata.Mesaj);
+
+            if (!sonuc.Basarili)
             {
-                TempData["Hata"] = "Bu randevunun durumu muayene kaydı girmeye uygun değil.";
+                if (sonuc.FormuYenidenGoster)
+                {
+                    ViewBag.Randevu = sonuc.Randevu;
+                    return View(model);
+                }
+
+                TempData["Hata"] = sonuc.HataMesaji;
                 return RedirectToAction(nameof(Index));
             }
 
-            if (model.AsiEklendiMi && string.IsNullOrWhiteSpace(model.YeniAsiAdi))
-            {
-                ModelState.AddModelError("YeniAsiAdi", "Aşı seçeneği işaretlendiğinde aşı adı girilmelidir.");
-            }
-
-            if (!ModelState.IsValid)
-            {
-                ViewBag.Randevu = randevu;
-                return View(model);
-            }
-
-            randevu.MuayeneNotu = model.MuayeneNotu.Trim();
-            randevu.Durum = RandevuDurumu.Tamamlandi;
-
-            if (model.AsiEklendiMi && !string.IsNullOrWhiteSpace(model.YeniAsiAdi))
-            {
-                _context.AsiKayitlari.Add(new AsiKaydi
-                {
-                    EvcilHayvanId = randevu.EvcilHayvanId,
-                    AsiAdi = model.YeniAsiAdi.Trim(),
-                    YapildigiTarih = DateTime.Today,
-                    SonrakiDozTarihi = model.SonrakiDozTarihi?.Date
-                });
-            }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Basari"] = $"{randevu.EvcilHayvan?.Ad} için muayene notu kaydedildi ve randevu tamamlandı.";
+            TempData["Basari"] = sonuc.Mesaj;
             return RedirectToAction(nameof(Index));
-        }
-
-        private async Task<bool> YetkiliMiAsync(Randevu randevu)
-        {
-            if (User.IsInRole("Admin")) return true;
-            var vet = await GetCurrentVeterinerAsync();
-            return vet != null && randevu.VeterinerId == vet.Id;
-        }
-
-        private async Task<Randevu?> RandevuDetayGetirAsync(int id)
-        {
-            return await _context.Randevular
-                .Include(r => r.EvcilHayvan)
-                    .ThenInclude(h => h!.Sahip)
-                .Include(r => r.EvcilHayvan)
-                    .ThenInclude(h => h!.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
-                .Include(r => r.Hizmet)
-                .Include(r => r.Veteriner)
-                    .ThenInclude(v => v!.User)
-                .FirstOrDefaultAsync(r => r.Id == id);
         }
     }
 }

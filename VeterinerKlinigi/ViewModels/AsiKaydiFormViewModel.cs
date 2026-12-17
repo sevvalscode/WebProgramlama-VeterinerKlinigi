@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinigi.ViewModels
 {
-    public class AsiKaydiFormViewModel
+    public class AsiKaydiFormViewModel : IValidatableObject
     {
         public int Id { get; set; }
 
@@ -24,5 +24,22 @@ namespace VeterinerKlinigi.ViewModels
         [DataType(DataType.Date)]
         [Display(Name = "Sonraki Doz Tarihi (Opsiyonel)")]
         public DateTime? SonrakiDozTarihi { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (YapildigiTarih.Date > DateTime.Today.AddDays(1))
+            {
+                yield return new ValidationResult(
+                    "Yapıldığı tarih gelecekte olamaz.",
+                    new[] { nameof(YapildigiTarih) });
+            }
+
+            if (SonrakiDozTarihi.HasValue && SonrakiDozTarihi.Value.Date < YapildigiTarih.Date)
+            {
+                yield return new ValidationResult(
+                    "Sonraki doz tarihi, aşının yapıldığı tarihten önce olamaz.",
+                    new[] { nameof(SonrakiDozTarihi) });
+            }
+        }
     }
 }
