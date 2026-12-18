@@ -1,4 +1,4 @@
-/* Ana sayfaya özel stiller (Home/Index.cshtml içindeki <style> bloğundan birebir taşındı) */
+/* Ana sayfaya özel stiller */
 
 /* Editoryal İllüstrasyon & Mikro Animasyon Stilleri */
 @keyframes pvFloatSlow {
@@ -18,15 +18,11 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.035); }
 }
-    30% { transform: translateY(-4px) rotate(-1deg); }
-    70% { transform: translateY(-2px) rotate(1deg); }
-}
 
 .pv-anim-float { animation: pvFloatSlow 4.2s ease-in-out infinite; }
 .pv-anim-breathe { animation: pvBreatheSoft 3.4s ease-in-out infinite; }
 .pv-anim-wiggle { animation: pvWiggleGentle 3s ease-in-out infinite; }
 .pv-anim-pulse { animation: pvPulseGentle 3.2s ease-in-out infinite; }
-
 
 .pv-symptom-art {
     width: 100%;
@@ -74,7 +70,22 @@
     transform: scale(1.04);
 }
 
-/* AI & MCP Papağan + Numaralı Very Peri Kartlar */
+/* Canlı MCP Papağan + Numaralı Very Peri Kartlar */
+.pv-mcp-intro-note {
+    color: var(--foreground, #1F2430);
+    opacity: 0.82;
+    line-height: 1.55;
+    max-width: 520px;
+}
+.pv-mcp-intro-note code,
+.pv-mcp-dock-hint code {
+    color: var(--primary, #6868AC);
+    background: var(--primary-soft, rgba(104, 104, 172, 0.1));
+    padding: 0.1rem 0.35rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+
 .pv-parrot-stage {
     position: relative;
     padding-bottom: 0.5rem;
@@ -129,6 +140,169 @@
     pointer-events: none;
     user-select: none;
 }
+
+/* Kural Tabanlı Tıklamalı MCP Panel Elemanları */
+.pv-mcp-action-dock {
+    background: #FAF9F6;
+}
+.pv-mcp-dock-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6B7280;
+}
+.pv-mcp-dock-hint {
+    font-size: 0.72rem;
+    color: #6B7280;
+}
+.pv-mcp-reset-btn {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #6B7280;
+}
+.pv-mcp-reset-btn:hover {
+    color: var(--primary, #6868AC);
+}
+.pv-mcp-action-btn {
+    background: #FFFFFF;
+    color: var(--foreground, #1F2430);
+    border-color: rgba(31, 36, 48, 0.12) !important;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    transition: all 0.18s ease;
+}
+.pv-mcp-action-btn:hover:not(:disabled) {
+    background: var(--primary-soft, rgba(104, 104, 172, 0.12));
+    color: var(--primary, #6868AC);
+    border-color: var(--primary, #6868AC) !important;
+}
+.pv-mcp-action-primary {
+    background: var(--primary, #6868AC);
+    color: #FFFFFF;
+    border-color: var(--primary, #6868AC) !important;
+}
+.pv-mcp-action-primary:hover:not(:disabled) {
+    background: #56569A;
+    color: #FFFFFF;
+    border-color: #56569A !important;
+}
+.pv-mcp-action-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pv-mcp-heading {
+    color: var(--foreground, #1F2430);
+}
+.pv-mcp-subtext {
+    font-size: 0.75rem;
+    color: #6B7280;
+}
+.pv-mcp-warning-note {
+    font-size: 0.73rem;
+    color: #7C5A10;
+    background: #FFF8E6;
+    border: 1px solid #F3DC9E;
+    border-radius: 10px;
+    padding: 0.45rem 0.65rem;
+}
+.pv-mcp-error-box {
+    font-size: 0.8rem;
+    color: #842029;
+    background: #FDECEE;
+    border: 1px solid #F5C2C7;
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+}
+.pv-mcp-success-box {
+    font-size: 0.8rem;
+    color: #0F5132;
+    background: #E9F7EF;
+    border: 1px solid #BADBCC;
+    border-radius: 12px;
+    padding: 0.7rem 0.85rem;
+}
+.pv-mcp-item-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(31, 36, 48, 0.09);
+    border-radius: 12px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.82rem;
+}
+.pv-mcp-link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--primary-soft, rgba(104, 104, 172, 0.12));
+    color: var(--primary, #6868AC);
+}
+.pv-mcp-link-pill:hover {
+    color: #4E4E8E;
+    background: rgba(104, 104, 172, 0.2);
+}
+
+.pv-mcp-choice-btn {
+    background: #FFFFFF;
+    color: var(--foreground, #1F2430);
+    border: 1px solid rgba(104, 104, 172, 0.28);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: all 0.16s ease;
+}
+.pv-mcp-choice-btn:hover:not(:disabled) {
+    background: var(--primary-soft, rgba(104, 104, 172, 0.14));
+    color: var(--primary, #6868AC);
+    border-color: var(--primary, #6868AC);
+}
+.pv-mcp-choice-btn.is-selected {
+    background: var(--primary, #6868AC);
+    color: #FFFFFF;
+    border-color: var(--primary, #6868AC);
+    opacity: 1 !important;
+}
+.pv-mcp-choice-btn:disabled:not(.is-selected) {
+    opacity: 0.5;
+}
+.pv-mcp-slot-btn {
+    background: #FAF9F6;
+    color: var(--primary, #6868AC);
+    border: 1px solid rgba(104, 104, 172, 0.32);
+    border-radius: 10px;
+    padding: 0.28rem 0.6rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    transition: all 0.15s ease;
+}
+.pv-mcp-slot-btn:hover:not(:disabled) {
+    background: var(--primary, #6868AC);
+    color: #FFFFFF;
+}
+.pv-mcp-slot-btn.is-selected {
+    background: var(--primary, #6868AC);
+    color: #FFFFFF;
+    border-color: var(--primary, #6868AC);
+}
+
+.pv-mcp-status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.12rem 0.5rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+.pv-mcp-pill-ok { background: #E9F7EF; color: #0F5132; }
+.pv-mcp-pill-warn { background: #FFF8E6; color: #8A5A00; }
+.pv-mcp-pill-danger { background: #FDECEE; color: #842029; }
+.pv-mcp-pill-neutral { background: #EEF0F5; color: #374151; }
 
 @media (max-width: 767.98px) {
     .pv-mcp-step-card.step-2,

@@ -337,24 +337,31 @@
         </div>
     </div>
 </section>
-<!-- 5. AI & MCP ASİSTAN (Sol: Yeşil Papağan + 01-02-03 Kartlar | Sağ: Canlı Sohbet) -->
+<!-- 5. CANLI MCP İSTEMCİSİ (Sol: Papağan + 01-02-03 Kartlar | Sağ: Tıklamalı MCP Paneli) -->
 <section id="ai-asistan" class="py-5 my-3 pv-scroll-offset"
          data-auth="@(isAuth ? "true" : "false")"
          data-login-url="@Url.Action("Login", "Account")"
          data-randevu-url="@Url.Action("Create", "Randevu")"
-         data-randevu-login-url="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Create", "Randevu") })">
+         data-randevular-url="@Url.Action("Index", "Randevu")"
+         data-hayvan-ekle-url="@Url.Action("Create", "EvcilHayvan")">
     <div class="container">
         <div class="pv-assistant-shell">
             <div class="row align-items-center g-5">
                 <div class="col-lg-6">
-                    <span class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1.5 small fw-bold text-uppercase mb-3 pv-ai-badge"
-                         >
-                        <i class="bi bi-stars"></i> AI &amp; MCP Asistan
+                    <span class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 small fw-bold text-uppercase mb-3 pv-ai-badge">
+                        <i class="bi bi-plug-fill"></i> Canlı MCP İstemcisi
                     </span>
 
                     <h2 class="fw-bold mb-3 pv-ai-title">
-                        Yapay Zekâ Asistanınızla Doğrudan Bağlantılı Klinik
+                        Harici Yapay Zekâ İçin Hazır, Canlı MCP Sunucusu
                     </h2>
+
+                    <p class="small mb-3 pv-mcp-intro-note">
+                        Bu panel, <code>POST /api/mcp</code> araçlarını harici bir API anahtarına gerek kalmadan
+                        tıklayarak denemenizi sağlayan <strong>kural tabanlı</strong> bir istemcidir.
+                        Doğal dil ile çok adımlı randevu için Claude Desktop, VS Code veya MCP Inspector’ı
+                        24 saatlik <code>X-Mcp-Token</code> ile aynı uca bağlayabilirsiniz.
+                    </p>
 
                     <div class="pv-parrot-stage mt-3">
                         <div class="pv-parrot-photo-wrap pv-anim-float">
@@ -364,40 +371,39 @@
 
                         <div class="pv-mcp-step-stack">
                             <div class="pv-mcp-step-card step-1">
-                                <div class="small fw-bold text-uppercase opacity-75">Aşı Takibi</div>
-                                <div class="fw-semibold">Sıradaki aşı ve kontrol tarihlerini anında öğrenin</div>
+                                <div class="small fw-bold text-uppercase opacity-75">Kayıt Sorgulama</div>
+                                <div class="fw-semibold">Hizmetleri, dostlarınızı, randevularınızı ve aşı takvimini tek tıkla görün</div>
                                 <span class="pv-mcp-step-num">01</span>
                             </div>
 
                             <div class="pv-mcp-step-card step-2">
-                                <div class="small fw-bold text-uppercase opacity-75">Akıllı Triyaj</div>
-                                <div class="fw-semibold">Belirtileri yazın, uygun uzman hekim ve boş saati görün</div>
+                                <div class="small fw-bold text-uppercase opacity-75">Belirti Yönlendirme</div>
+                                <div class="fw-semibold">Belirti grubunu ve tarihi seçin, uygun uzman hekim ile boş saatleri listeleyin</div>
                                 <span class="pv-mcp-step-num">02</span>
                             </div>
 
                             <div class="pv-mcp-step-card step-3">
-                                <div class="small fw-bold text-uppercase opacity-75">Sıfır Kurulum</div>
-                                <div class="fw-semibold">Giriş yapar yapmaz oturumunuzla güvenle sorgulayın</div>
+                                <div class="small fw-bold text-uppercase opacity-75">Doğrudan Randevu</div>
+                                <div class="fw-semibold">Oturumunuzla adım adım seçerek “Bekliyor” durumunda randevu oluşturun</div>
                                 <span class="pv-mcp-step-num">03</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Sağ Sütun: Canlı MCP Sohbet Penceresi -->
+                <!-- Sağ Sütun: Kural Tabanlı Tıklamalı MCP Paneli -->
                 <div class="col-lg-6">
                     <div class="pv-chat-window pv-chat-window-elevated">
                         <div class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom pv-border-soft">
                             <div class="d-flex align-items-center gap-3">
-                                <span class="rounded-circle d-inline-grid place-items-center border pv-chat-avatar"
-                                     >
-                                    <i class="bi bi-heart-fill pv-chat-avatar-icon"></i>
+                                <span class="rounded-circle d-inline-grid place-items-center border pv-chat-avatar">
+                                    <i class="bi bi-plug-fill pv-chat-avatar-icon"></i>
                                 </span>
                                 <div class="lh-sm">
-                                    <div class="fw-bold small pv-text-foreground">PatiVet MCP Asistan</div>
+                                    <div class="fw-bold small pv-text-foreground">PatiVet MCP İstemcisi</div>
                                     <div class="d-flex align-items-center gap-1 pv-chat-status">
                                         <span class="rounded-circle d-inline-block pv-chat-dot"></span>
-                                        @(isAuth ? "Güvenli oturum bağlı • Canlı MCP" : "Genel bilgi modu • Kişisel veri için giriş yapın")
+                                        @(isAuth ? "Kural tabanlı • Güvenli oturum bağlı" : "Kural tabanlı • Genel bilgi modu")
                                     </div>
                                 </div>
                             </div>
@@ -408,44 +414,45 @@
 
                         <div id="pv-mcp-messages" class="p-4 d-flex flex-column gap-3 pv-chat-messages">
                             <div class="pv-chat-bot">
-                                <p class="small mb-2 pv-text-foreground">
+                                <p class="small mb-0 pv-text-foreground">
                                     @(isAuth
-                                        ? "Merhaba! Kişisel klinik kayıtlarınıza bağlıyım. Aşı takviminizi, kayıtlı dostlarınızı, randevularınızı veya bir belirti için uzman hekim önerisini sorabilirsiniz."
-                                        : "Merhaba! Klinik hizmetlerimizi ve ücretlerini sorabilir ya da dostunuzun belirtisini yazarak uzman hekim önerisi alabilirsiniz.")
+                                        ? "Aşağıdaki hazır işlemlerden birini seçerek MCP araçlarını doğrudan oturumunuzla çalıştırabilirsiniz. Kişisel kayıtlarınız yalnızca hesabınıza açıktır."
+                                        : "Aşağıdan hizmetleri inceleyebilir veya belirti seçerek uzman hekim ve boş saat önerisi alabilirsiniz. Kişisel kayıt ve randevu için giriş yapmanız gerekir.")
                                 </p>
-                                <div class="d-flex flex-wrap gap-2 mt-2">
-                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Aşı takvimimi göster"
-                                           >
-                                        💉 Aşı takvimim
-                                    </button>
-                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Kaşıntı ve tüy dökülmesi için uzman öner"
-                                           >
-                                        🩺 Kaşıntı için uzman öner
-                                    </button>
-                                    <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Klinik hizmetleri ve ücretleri neler?"
-                                           >
-                                        📋 Hizmetler &amp; Ücretler
-                                    </button>
-                                    @if (isAuth)
-                                    {
-                                        <button type="button" class="btn btn-sm rounded-pill border pv-mcp-quick pv-mcp-quick-btn" data-query="Kayıtlı dostlarımı listele"
-                                               >
-                                            🐾 Dostlarım
-                                        </button>
-                                    }
-                                </div>
                             </div>
                         </div>
 
-                        <form id="pv-mcp-form" class="d-flex align-items-center gap-2 px-4 py-3 border-top pv-border-soft">
-                            <input id="pv-mcp-input" type="text" class="form-control rounded-pill px-3 py-2 small border pv-bg-surface"
-                                  
-                                   placeholder="Örn: Pamuk'un aşısı ne zaman? veya Kaşıntı var..." autocomplete="off" />
-                            <button type="submit" id="pv-mcp-send" class="btn rounded-circle d-inline-grid place-items-center text-white flex-shrink-0 pv-chat-send-btn"
-                                    aria-label="Gönder">
-                                <i class="bi bi-send-fill small"></i>
-                            </button>
-                        </form>
+                        <div id="pv-mcp-actions" class="px-4 py-3 border-top pv-border-soft pv-mcp-action-dock">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="pv-mcp-dock-label">Hazır MCP İşlemleri</span>
+                                <button type="button" class="btn btn-sm p-0 border-0 bg-transparent pv-mcp-reset-btn" data-mcp-action="temizle">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Temizle
+                                </button>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm rounded-pill border pv-mcp-action-btn" data-mcp-action="hizmetler">
+                                    <i class="bi bi-list-ul me-1"></i>Hizmetler &amp; Ücretler
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill border pv-mcp-action-btn" data-mcp-action="uzman">
+                                    <i class="bi bi-heart-pulse me-1"></i>Belirti → Uzman Öner
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill border pv-mcp-action-btn" data-mcp-action="asi">
+                                    <i class="bi bi-shield-plus me-1"></i>Aşı Takvimim
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill border pv-mcp-action-btn" data-mcp-action="dostlar">
+                                    <i class="bi bi-hearts me-1"></i>Dostlarım
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill border pv-mcp-action-btn" data-mcp-action="randevular">
+                                    <i class="bi bi-calendar-event me-1"></i>Randevularım
+                                </button>
+                                <button type="button" class="btn btn-sm rounded-pill pv-mcp-action-btn pv-mcp-action-primary" data-mcp-action="randevu-olustur">
+                                    <i class="bi bi-calendar-plus me-1"></i>Randevu Oluştur
+                                </button>
+                            </div>
+                            <div class="pv-mcp-dock-hint mt-2">
+                                Serbest metin yerine hazır adımlar kullanılır; tüm sorgular doğrudan <code>/api/mcp</code> aracılığıyla çalışır.
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
