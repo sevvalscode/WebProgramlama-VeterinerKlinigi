@@ -80,6 +80,10 @@ Uygulama, Microsoft SQL Server üzerindeki **`VeterinerKlinigiDb`** veritabanın
 ![Giriş Ekranı](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28726%29.png)
 *Kullanıcı giriş ekranı.*
 
+![Profil ve MCP Erişim Anahtarı](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28736%29.png)
+*Üye profili, şifre güncelleme ve 24 saat geçerli `X-Mcp-Token` üretim ekranı.*
+
+
 ![Dostlarım](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28727%29.png)
 *Hayvan sahibine kayıtlı evcil hayvanlar.*
 
