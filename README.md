@@ -80,6 +80,11 @@ Uygulama, Microsoft SQL Server üzerindeki **`VeterinerKlinigiDb`** veritabanın
 ![Giriş Ekranı](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28726%29.png)
 *Kullanıcı giriş ekranı.*
 
+![Üye Kayıt Ekranı](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28750%29.png
+)
+*Yeni üye kayıt ekranı.*
+
+
 ![Profil ve MCP Erişim Anahtarı](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28736%29.png)
 *Üye profili, şifre güncelleme ve 24 saat geçerli `X-Mcp-Token` üretim ekranı.*
 
@@ -104,6 +109,16 @@ Uygulama, Microsoft SQL Server üzerindeki **`VeterinerKlinigiDb`** veritabanın
 
 ![Yönetim Paneli](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28733%29.png)
 *Admin yönetim ve kayıt listeleme ekranı.*
+
+### Yetkilendirme ve Erişim Kontrolü (IDOR Testi)
+
+Giriş yapmış bir üye kendi evcil hayvanının sağlık karnesine (`id=4`) erişebilirken, adres çubuğundaki `id` değerini başka bir kullanıcıya ait kayıtla (`id=1`) değiştirdiğinde erişim engellenir ve `AccessDenied` sayfasına yönlendirilir.
+
+![Kendi Evcil Hayvan Detayı](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28751%29.png)
+*Üyenin kendisine ait `id=4` numaralı evcil hayvan detay sayfası.*
+
+![Yetkisiz Erişim Engeli](VeterinerKlinigi/docs/Ekran%20G%C3%B6r%C3%BCnt%C3%BCs%C3%BC%20%28752%29.png)
+*Farklı bir kullanıcıya ait `id=1` numaralı kayda erişim denemesi sonucu `AccessDenied` sayfası (`ReturnUrl=/EvcilHayvan/Details/1`).*
 
 ## REST API Uçları ve Örnek İstek / Cevap
 
